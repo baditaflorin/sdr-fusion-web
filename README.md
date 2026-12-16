@@ -11,4 +11,4 @@ Everything runs in the page (WebAssembly + WebUSB); no data is sent anywhere.
 * Windows: the dongle needs the WinUSB driver (Zadig). Linux: a udev rule.
 * Recordings stay in the tab's memory; download what you want to keep.
 
-Receive-only. This repository holds only the compiled site (built from source revision `2cd79da`).
+Receive-only. This repository holds only the compiled site (built from source revision `2d67c21`).

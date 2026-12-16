@@ -29,6 +29,7 @@
   </div>
   <div id="conn" class="conn" role="status" aria-live="polite" hidden></div>
   <div id="banner" class="banner" role="alert" hidden></div>
+  <div id="alert-banner" class="banner alarm" role="alert" hidden></div>
 </header>
 
 <!--
@@ -135,13 +136,30 @@
         <div class="rds-ps" id="rds-ps">–</div>
         <div class="rds-rt" id="rds-rt"></div>
         <div class="hint" id="rds-meta"></div>
+        <div class="rds-more" id="rds-more"></div>
       </div>
       <div class="hint" id="rds-note" data-i18n="rds.help"></div>
+    </section>
+
+    <section class="card" data-tab="rds">
+      <h2 data-i18n="census.h"></h2>
+      <div class="row2">
+        <label><span data-i18n="sweep.gain"></span><input id="ce-gain" data-persist type="number" inputmode="numeric" min="0" max="50" step="1" value="35"></label>
+        <label><span data-i18n="census.max"></span><input id="ce-max" data-persist type="number" inputmode="numeric" min="1" max="80" step="1" value="40"></label>
+      </div>
+      <label class="chk"><input id="ce-repeat" data-persist type="checkbox"><span data-i18n="census.repeat"></span></label>
+      <div class="btns">
+        <button id="btn-census" class="primary" data-i18n="census.start"></button>
+        <button id="btn-census-csv" data-i18n="census.csv"></button>
+      </div>
+      <div class="hint" id="ce-state"></div>
+      <div class="hint" data-i18n="census.help"></div>
     </section>
 
     <section class="card" data-tab="adsb">
       <h2 data-i18n="adsb.h"></h2>
       <label><span data-i18n="sweep.gain"></span><input id="ad-gain" data-persist type="number" inputmode="numeric" min="0" max="50" step="1" value="45"></label>
+      <label class="chk"><input id="ad-modeac" data-persist type="checkbox" checked><span data-i18n="modeac.opt"></span></label>
       <div class="btns">
         <button id="btn-adsb" class="primary" data-i18n="adsb.start"></button>
         <button id="btn-adsb-clear" data-i18n="adsb.clear"></button>
@@ -186,6 +204,8 @@
         <button type="button" role="tab" data-sub-btn="ais" data-job="ais" data-i18n="more.ais"></button>
         <button type="button" role="tab" data-sub-btn="vdl2" data-job="vdl2" data-i18n="more.vdl2"></button>
         <button type="button" role="tab" data-sub-btn="sstv" data-job="sstv" data-i18n="more.sstv"></button>
+        <button type="button" role="tab" data-sub-btn="band" data-job="band beacon" data-i18n="more.band"></button>
+        <button type="button" role="tab" data-sub-btn="nav" data-job="navaid elt radar1030 dme graves" data-i18n="more.nav"></button>
       </div>
     </section>
 
@@ -245,6 +265,96 @@
       <div class="hint" data-i18n="sstv.help"></div>
     </section>
 
+    <section class="card" data-tab="more" data-sub="band">
+      <h2 data-i18n="band.h"></h2>
+      <label><span data-i18n="band.plan"></span><select id="bd-plan"></select></label>
+      <label><span data-i18n="sweep.gain"></span><input id="bd-gain" type="number" inputmode="decimal" min="0" max="50" step="0.1"></label>
+      <div class="btns">
+        <button id="btn-band" class="primary" data-i18n="band.start"></button>
+        <button id="btn-band-clear" data-i18n="band.clear"></button>
+      </div>
+      <div class="btns one"><button id="btn-band-csv" data-i18n="band.csv"></button></div>
+      <div class="hint" id="bd-plan-info"></div>
+      <div class="hint" id="bd-note"></div>
+    </section>
+
+    <section class="card" data-tab="more" data-sub="band">
+      <h2 data-i18n="beacon.h"></h2>
+      <div id="bc-wins" class="chk-list"></div>
+      <div class="row2">
+        <label><span data-i18n="sweep.gain"></span><input id="bc-gain" data-persist type="number" inputmode="numeric" min="0" max="50" step="1" value="40"></label>
+        <label><span data-i18n="beacon.dwell"></span>
+          <select id="bc-dwell" data-persist>
+            <option value="45">45 s</option>
+            <option value="90" selected>90 s</option>
+            <option value="180">3 min</option>
+            <option value="300">5 min</option>
+          </select></label>
+      </div>
+      <div class="btns">
+        <button id="btn-beacon" class="primary" data-i18n="beacon.start"></button>
+        <button id="btn-beacon-clear" data-i18n="beacon.clear"></button>
+      </div>
+      <div class="btns one"><button id="btn-beacon-csv" data-i18n="beacon.csv"></button></div>
+      <div class="hint" id="bc-state"></div>
+      <div class="hint" data-i18n="beacon.help"></div>
+    </section>
+
+    <section class="card" data-tab="more" data-sub="nav">
+      <h2 data-i18n="navaid.h"></h2>
+      <div class="row2">
+        <label><span data-i18n="nav.freq"></span><input id="nv-freq" data-persist type="number" inputmode="decimal" step="0.05" value="110.3"></label>
+        <label><span data-i18n="sweep.gain"></span><input id="nv-gain" data-persist type="number" inputmode="numeric" min="0" max="50" step="1" value="40"></label>
+      </div>
+      <label><span data-i18n="nav.type"></span>
+        <select id="nv-kind" data-persist>
+          <option value="auto" data-i18n="nav.type.auto"></option>
+          <option value="vor" data-i18n="nav.type.vor"></option>
+          <option value="loc" data-i18n="nav.type.loc"></option>
+          <option value="gs" data-i18n="nav.type.gs"></option>
+        </select>
+      </label>
+      <div class="btns one"><button id="btn-navaid" class="primary" data-i18n="navaid.start"></button></div>
+      <dl class="kv" id="nv-out"></dl>
+      <div class="hint" data-i18n="navaid.help"></div>
+    </section>
+
+    <section class="card" data-tab="more" data-sub="nav">
+      <h2 data-i18n="elt.h"></h2>
+      <label><span data-i18n="sweep.gain"></span><input id="elt-gain" data-persist type="number" inputmode="numeric" min="0" max="50" step="1" value="40"></label>
+      <div class="btns one"><button id="btn-elt" class="primary" data-i18n="elt.start"></button></div>
+      <dl class="kv" id="elt-out"></dl>
+      <div class="hint" data-i18n="elt.help"></div>
+    </section>
+
+    <section class="card" data-tab="more" data-sub="nav">
+      <h2 data-i18n="graves.h"></h2>
+      <label><span data-i18n="sweep.gain"></span><input id="gv-gain" data-persist type="number" inputmode="numeric" min="0" max="50" step="1" value="40"></label>
+      <div class="btns one"><button id="btn-graves" class="primary" data-i18n="graves.start"></button></div>
+      <dl class="kv" id="gv-out"></dl>
+      <canvas id="gv-min" data-h="70" data-hm="70" height="70" hidden></canvas>
+      <div class="hint" data-i18n="graves.help"></div>
+    </section>
+
+    <section class="card" data-tab="more" data-sub="nav">
+      <h2 data-i18n="radar.h"></h2>
+      <label><span data-i18n="sweep.gain"></span><input id="rd-gain" data-persist type="number" inputmode="numeric" min="0" max="50" step="1" value="45"></label>
+      <div class="btns one"><button id="btn-radar1030" class="primary" data-i18n="radar1030.start"></button></div>
+      <dl class="kv" id="rd-out"></dl>
+      <div class="hint" data-i18n="radar.help"></div>
+    </section>
+
+    <section class="card" data-tab="more" data-sub="nav">
+      <h2 data-i18n="dme.h"></h2>
+      <div class="row2">
+        <label><span data-i18n="dme.freq"></span><input id="dme-freq" data-persist type="text" inputmode="decimal" autocomplete="off" placeholder="1025"></label>
+        <label><span data-i18n="sweep.gain"></span><input id="dme-gain" data-persist type="number" inputmode="numeric" min="0" max="50" step="1" value="45"></label>
+      </div>
+      <div class="btns one"><button id="btn-dme" class="primary" data-i18n="dme.start"></button></div>
+      <dl class="kv" id="dme-out"></dl>
+      <div class="hint" data-i18n="dme.help"></div>
+    </section>
+
     <section class="card" data-tab="files">
       <h2 data-i18n="rec.iq.h"></h2>
       <label><span data-i18n="rec.iq.freq"></span>
@@ -294,6 +404,7 @@
       <div class="card-h"><h2><span data-i18n="live.h"></span> <span id="live-info" class="dim"></span></h2></div>
       <div class="canvas-wrap"><canvas id="live" data-h="110" data-hm="120" height="110"></canvas></div>
       <div class="canvas-wrap"><canvas id="wf" width="512" height="170"></canvas></div>
+      <div class="hint tone-line" id="li-tone" hidden></div>
       <div class="hint" data-i18n="live.help"></div>
     </section>
 
@@ -320,12 +431,41 @@
       </div>
     </section>
 
+    <section class="card" data-tab="rds">
+      <div class="card-h"><h2><span data-i18n="census.table.h"></span> <span id="ce-count" class="dim"></span></h2></div>
+      <div class="tbl-wrap tbl-cards">
+        <table id="ce-tbl">
+          <thead><tr>
+            <th data-i18n="census.col.mhz"></th><th class="l" data-i18n="census.col.ps"></th><th data-i18n="census.col.pi"></th>
+            <th data-i18n="census.col.pty"></th><th data-i18n="census.col.snr"></th><th data-i18n="census.col.stereo"></th>
+            <th data-i18n="census.col.ms"></th><th data-i18n="census.col.af"></th><th class="l" data-i18n="census.col.rt"></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="hint" id="ce-none" data-i18n="census.none"></div>
+    </section>
+
+    <section class="card" data-tab="rds">
+      <div class="card-h"><h2 data-i18n="census.dx.h"></h2></div>
+      <div class="tbl-wrap tbl-cards">
+        <table id="dx-tbl">
+          <thead><tr>
+            <th data-i18n="census.dx.time"></th><th data-i18n="census.col.mhz"></th><th class="l" data-i18n="census.col.ps"></th>
+            <th data-i18n="census.col.pi"></th><th data-i18n="census.col.snr"></th><th data-i18n="census.dx.run"></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="hint" id="dx-none" data-i18n="census.dx.none"></div>
+    </section>
+
     <section class="card" data-tab="adsb">
       <div class="card-h"><h2><span data-i18n="adsb.table.h"></span> <span id="ad-count" class="dim"></span></h2></div>
       <div class="tbl-wrap tbl-cards">
         <table id="ad-tbl">
           <thead><tr>
-            <th data-i18n="adsb.col.icao"></th><th data-i18n="adsb.col.call"></th><th data-i18n="adsb.col.alt"></th>
+            <th data-i18n="adsb.col.icao"></th><th data-i18n="adsb.col.call"></th><th class="l" data-i18n="adsb.col.origin"></th><th data-i18n="adsb.col.alt"></th>
             <th data-i18n="adsb.col.pos"></th><th data-i18n="adsb.col.speed"></th><th data-i18n="adsb.col.vr"></th>
             <th data-i18n="adsb.col.msgs"></th><th data-i18n="adsb.col.last"></th>
           </tr></thead>
@@ -333,6 +473,53 @@
         </table>
       </div>
       <div class="hint" id="ad-none" data-i18n="adsb.none"></div>
+    </section>
+
+    <section class="card" data-tab="adsb">
+      <div class="card-h"><h2><span data-i18n="modeac.h"></span> <span id="mc-count" class="dim"></span></h2></div>
+      <div class="tbl-wrap tbl-cards">
+        <table id="mc-tbl">
+          <thead><tr>
+            <th data-i18n="modeac.col.code"></th><th data-i18n="modeac.col.alt"></th><th data-i18n="modeac.col.n"></th><th data-i18n="modeac.col.level"></th><th data-i18n="adsb.col.last"></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="hint" id="mc-none" data-i18n="modeac.none"></div>
+      <div class="hint" data-i18n="modeac.help"></div>
+    </section>
+
+    <section class="card" data-tab="adsb">
+      <div class="card-h"><h2 data-i18n="av.alerts.h"></h2>
+        <label class="chk"><input id="av-notify" data-persist type="checkbox"><span data-i18n="av.notify"></span></label></div>
+      <ul id="av-alerts" class="alert-list"></ul>
+      <div class="hint" id="av-alerts-none" data-i18n="av.alerts.none"></div>
+      <div class="hint" data-i18n="av.alerts.help"></div>
+    </section>
+
+    <section class="card" data-tab="adsb">
+      <div class="card-h"><h2 data-i18n="av.cov.h"></h2></div>
+      <div class="row2">
+        <label><span data-i18n="av.lat"></span><input id="av-lat" data-persist type="text" inputmode="decimal" autocomplete="off" placeholder="46.180"></label>
+        <label><span data-i18n="av.lon"></span><input id="av-lon" data-persist type="text" inputmode="decimal" autocomplete="off" placeholder="21.310"></label>
+      </div>
+      <div class="btns"><button id="btn-av-here" data-i18n="av.here"></button><button id="btn-av-clear" data-i18n="av.clear"></button></div>
+      <div class="canvas-wrap"><canvas id="av-polar" data-h="320" data-hm="300" height="320"></canvas></div>
+      <div class="hint" id="av-cov-sum"></div>
+      <div class="hint" data-i18n="av.cov.help"></div>
+    </section>
+
+    <section class="card" data-tab="adsb">
+      <div class="card-h"><h2 data-i18n="av.stats.h"></h2><span id="av-total" class="dim"></span></div>
+      <h3 class="sub" data-i18n="av.hours"></h3>
+      <div id="av-hours" class="hours"></div>
+      <h3 class="sub" data-i18n="av.airlines"></h3>
+      <div id="av-airlines" class="bars"></div>
+      <div class="hint" id="av-airlines-none" data-i18n="av.airlines.none"></div>
+      <h3 class="sub" data-i18n="av.countries"></h3>
+      <div id="av-countries" class="bars"></div>
+      <h3 class="sub" data-i18n="av.alts"></h3>
+      <div id="av-alts" class="bars"></div>
     </section>
 
     <section class="card" data-tab="adsb">
@@ -440,6 +627,50 @@
       <div class="hint" id="ss-none" data-i18n="sstv.none"></div>
     </section>
 
+    <section class="card" data-tab="more" data-sub="band">
+      <div class="card-h"><h2><span data-i18n="beacon.table.h"></span> <span id="bc-count" class="dim"></span></h2></div>
+      <div class="tbl-wrap tbl-cards">
+        <table id="bc-tbl">
+          <thead><tr>
+            <th data-i18n="census.col.mhz"></th><th data-i18n="beacon.col.call"></th><th data-i18n="beacon.col.loc"></th>
+            <th data-i18n="census.col.snr"></th><th data-i18n="beacon.col.wpm"></th><th data-i18n="beacon.col.last"></th>
+            <th data-i18n="beacon.col.heard"></th><th class="l" data-i18n="beacon.col.text"></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="hint" id="bc-none" data-i18n="beacon.none"></div>
+    </section>
+
+    <section class="card" data-tab="more" data-sub="band">
+      <div class="card-h"><h2 data-i18n="band.heat.h"></h2></div>
+      <div class="hint" id="bd-sum"></div>
+      <div class="canvas-wrap"><canvas id="bd-heat" data-h="300" data-hm="260" height="300"></canvas><div id="bd-tip" class="tip" hidden></div></div>
+      <h3 class="sub" data-i18n="band.counts"></h3>
+      <div class="canvas-wrap"><canvas id="bd-counts" data-h="56" data-hm="56" height="56"></canvas></div>
+      <div class="hint" data-i18n="band.heat.help"></div>
+    </section>
+
+    <section class="card" data-tab="more" data-sub="band">
+      <div class="card-h"><h2 data-i18n="band.alerts.h"></h2></div>
+      <ul id="bd-alerts" class="alert-list"></ul>
+      <div class="hint" id="bd-alerts-none" data-i18n="band.alerts.none"></div>
+    </section>
+
+    <section class="card" data-tab="more" data-sub="band">
+      <div class="card-h"><h2><span data-i18n="band.table.h"></span> <span id="bd-count" class="dim"></span></h2>
+        <label class="chk"><input id="bd-all" type="checkbox"><span data-i18n="band.all"></span></label></div>
+      <div class="tbl-wrap tbl-cards">
+        <table id="bd-tbl">
+          <thead><tr>
+            <th class="l" data-i18n="band.col.ch"></th><th data-i18n="band.col.mhz"></th><th data-i18n="band.col.level"></th>
+            <th data-i18n="band.col.excess"></th><th data-i18n="band.col.occ"></th><th data-i18n="band.col.occh"></th><th class="l" data-i18n="band.col.hours"></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="card" data-tab="files">
       <div class="card-h"><h2><span data-i18n="rec.list.h"></span> <span id="rec-dir" class="dim"></span></h2></div>
       <div class="tbl-wrap tbl-cards">
@@ -464,7 +695,7 @@
   <button type="button" data-tab-btn="listen" data-job="listen">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span data-i18n="tab.listen"></span>
   </button>
-  <button type="button" data-tab-btn="rds" data-job="rds">
+  <button type="button" data-tab-btn="rds" data-job="rds census">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12v8M9 20h6M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 5a10 10 0 0 0 0 14M19.1 5a10 10 0 0 1 0 14"/><circle cx="12" cy="12" r="1.5"/></svg><span data-i18n="tab.rds"></span>
   </button>
   <button type="button" data-tab-btn="adsb" data-job="adsb modes">
@@ -476,7 +707,7 @@
   <button type="button" data-tab-btn="tpms" data-job="tpms">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v5.3M12 15.2v5.3M3.5 12h5.3M15.2 12h5.3"/></svg><span data-i18n="tab.tpms"></span>
   </button>
-  <button type="button" data-tab-btn="more" data-job="sonde ais vdl2 sstv">
+  <button type="button" data-tab-btn="more" data-job="sonde ais vdl2 sstv band beacon navaid elt radar1030 dme graves">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg><span data-i18n="tab.more"></span>
   </button>
   <button type="button" data-tab-btn="files" data-job="record">
@@ -494,6 +725,11 @@
 <script src="tpms.js"></script>
 <script src="rds.js"></script>
 <script src="adsb.js"></script>
+<script src="avstat.js"></script>
+<script src="band.js"></script>
+<script src="census.js"></script>
+<script src="beacon.js"></script>
+<script src="radio.js"></script>
 <script src="modes.js"></script>
 <script src="aprs.js"></script>
 <script src="more.js"></script>

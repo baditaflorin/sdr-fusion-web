@@ -4,7 +4,7 @@
 'use strict';
 
 const More = {
-  subs: ['sonde', 'ais', 'vdl2', 'sstv'],
+  subs: ['sonde', 'ais', 'vdl2', 'sstv', 'band', 'nav'],
   cur: null,
   set(name) {
     if (!this.subs.includes(name)) name = this.subs[0];
@@ -18,7 +18,7 @@ const More = {
     Store.set('sub', name);
   },
   mark(st) { // dot on the selector button whose job is running
-    document.querySelectorAll('[data-sub-btn]').forEach((b) => b.classList.toggle('busy', b.dataset.job === st.state));
+    document.querySelectorAll('[data-sub-btn]').forEach((b) => b.classList.toggle('busy', b.dataset.job.split(' ').includes(st.state)));
   },
 };
 

@@ -196,7 +196,7 @@ a.btnlink:hover { border-color: var(--accent); }
 
 /* ---------- "More" tab: Sonde | AIS | VDL2 | SSTV (see docs/MOBILE.md) ---------- */
 .seg-card { padding: 6px !important; }
-.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.seg { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 4px; }
 .seg button { position: relative; border: 0; background: none; color: var(--dim); font-weight: 600; min-width: 0; padding: 7px 4px; }
 .seg button:hover:not(:disabled) { border-color: transparent; color: var(--text); }
 .seg button[aria-selected=true] { background: var(--sel); color: var(--accent); }
@@ -297,3 +297,28 @@ a.btnlink:hover { border-color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* aircraft extras: alerts, polar coverage, statistics */
+.banner.alarm { background: #5a1c1c; border-color: #b33a3a; color: #fff; font-weight: 600; }
+.alert-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.alert-list li { padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); overflow-wrap: anywhere; }
+.alert-list li.alarm { border-color: var(--bad-line); background: var(--banner-bg); color: var(--banner-text); }
+.alert-list li.warn { border-color: var(--warn-line); }
+tr.emerg td { color: var(--bad); }
+h3.sub { margin: 14px 0 6px; font-size: 12px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: .04em; }
+.hours { display: flex; align-items: flex-end; gap: 2px; height: 70px; }
+.hours .hcol { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.hours .hbar { width: 100%; min-height: 1px; background: var(--accent); border-radius: 2px 2px 0 0; }
+.bars { display: grid; gap: 4px; }
+.bar-row { display: grid; grid-template-columns: minmax(80px, 38%) 1fr 2.5em; gap: 8px; align-items: center; font-size: 13px; }
+.bar-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { height: 8px; background: var(--panel-2); border-radius: 4px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; background: var(--accent); }
+.bar-val { text-align: right; color: var(--dim); }
+tr.occ td { color: var(--accent-2); }
+.hours.small { height: 26px; gap: 1px; min-width: 150px; }
+.chk-list { display: grid; gap: 2px; margin-bottom: 6px; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 10px 0 0; }
+.kv dt { color: var(--dim); }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+.kv dd.bad { color: var(--bad); font-weight: 700; }
