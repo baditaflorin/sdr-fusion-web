@@ -29,6 +29,9 @@ function tpRender() {
 }
 
 SDR.onEvent.tpms = (m) => { TP.sensors.set(m.sensor.model + '/' + m.sensor.id, m.sensor); tpRender(); };
+SDR.onReconnect.push(() => {
+  api('tpms/sensors').then((r) => { (r.sensors || []).forEach((s) => TP.sensors.set(s.model + '/' + s.id, s)); tpRender(); }).catch(() => {});
+});
 SDR.onEvent.tpms_clear = () => { TP.sensors.clear(); tpRender(); };
 
 SDR.onStatus.push((st) => {

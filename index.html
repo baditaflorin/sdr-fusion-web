@@ -2,46 +2,66 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0e1117" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f6fa" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SDR">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
 <title>SDR</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<header>
-  <h1>SDR <span class="sub" data-i18n="title.sub"></span></h1>
-  <div class="hdr-right">
-    <span id="dongle" class="chip" data-i18n-title="chip.dongle.title"></span>
-    <span id="state" class="chip st-idle"></span>
+<body data-tab="sweep">
+<header id="top">
+  <div class="hdr-row">
+    <h1>SDR <span class="sub" data-i18n="title.sub"></span></h1>
+    <div class="hdr-right">
+      <span id="dongle" class="chip" data-i18n-title="chip.dongle.title"></span>
+      <span id="state" class="chip st-idle"></span>
+      <button id="btn-stop-all" class="stopall" type="button" hidden data-i18n="stop.all" data-i18n-title="stop.all.title"></button>
+    </div>
   </div>
+  <div id="conn" class="conn" role="status" aria-live="polite" hidden></div>
+  <div id="banner" class="banner" role="alert" hidden></div>
 </header>
-<div id="banner" class="banner" hidden></div>
 
+<!--
+  Cards. One card = one <section class="card" data-tab="NAME">. On a phone (< 720 px) only the cards of the
+  selected bottom tab are shown; on a wider screen everything is shown (controls in <aside>, displays in <main>).
+  The tab bar at the bottom of this file must have a matching <button data-tab-btn="NAME">. See docs/MOBILE.md.
+-->
 <div class="layout">
   <aside>
-    <section class="card">
+    <section class="card" data-tab="sweep">
       <h2 data-i18n="sweep.h"></h2>
       <label><span data-i18n="sweep.preset"></span>
         <select id="preset"></select>
       </label>
       <div class="row2">
-        <label><span data-i18n="sweep.from"></span><input id="sc-start" type="number" step="any" value="25"></label>
-        <label><span data-i18n="sweep.to"></span><input id="sc-end" type="number" step="any" value="1766"></label>
+        <label><span data-i18n="sweep.from"></span><input id="sc-start" data-persist type="number" inputmode="decimal" step="any" value="25"></label>
+        <label><span data-i18n="sweep.to"></span><input id="sc-end" data-persist type="number" inputmode="decimal" step="any" value="1766"></label>
       </div>
-      <div class="row2">
-        <label><span data-i18n="sweep.gain"></span><input id="sc-gain" type="number" min="0" max="50" step="1" value="40"></label>
-        <label><span data-i18n="sweep.res"></span>
-          <select id="sc-bin">
-            <option value="5000">5 kHz</option>
-            <option value="10000">10 kHz</option>
-            <option value="20000" selected>20 kHz</option>
-            <option value="50000">50 kHz</option>
-            <option value="100000">100 kHz</option>
-          </select>
-        </label>
+      <div class="row2 withbtn">
+        <label><span data-i18n="sweep.gain"></span><input id="sc-gain" data-persist type="number" inputmode="numeric" min="0" max="50" step="1" value="40"></label>
+        <button id="btn-ag" class="ghost" type="button" data-i18n="sweep.auto" data-i18n-title="sweep.autoTip"></button>
       </div>
+      <label><span data-i18n="sweep.res"></span>
+        <select id="sc-bin" data-persist>
+          <option value="5000">5 kHz</option>
+          <option value="10000">10 kHz</option>
+          <option value="20000" selected>20 kHz</option>
+          <option value="50000">50 kHz</option>
+          <option value="100000">100 kHz</option>
+        </select>
+      </label>
       <label><span id="sc-thr-l"></span>
-        <input id="sc-thr" type="range" min="4" max="25" value="8">
+        <input id="sc-thr" data-persist type="range" min="4" max="25" value="8">
       </label>
       <div class="btns">
         <button id="btn-scan" class="primary" data-i18n="sweep.start"></button>
@@ -51,18 +71,18 @@
       <div class="hint" id="scan-hint"></div>
     </section>
 
-    <section class="card">
+    <section class="card" data-tab="listen" data-unlock-audio>
       <h2 data-i18n="listen.h"></h2>
       <label><span data-i18n="listen.freq"></span>
         <div class="freqrow">
-          <button id="f-dn" data-i18n-title="listen.step.down">−</button>
-          <input id="ls-freq" type="number" step="any" value="100.0">
-          <button id="f-up" data-i18n-title="listen.step.up">+</button>
+          <button id="f-dn" type="button" data-i18n-title="listen.step.down" data-i18n-aria="listen.step.down">−</button>
+          <input id="ls-freq" data-persist type="number" inputmode="decimal" enterkeyhint="go" step="any" value="100.0">
+          <button id="f-up" type="button" data-i18n-title="listen.step.up" data-i18n-aria="listen.step.up">+</button>
         </div>
       </label>
       <div class="row2">
         <label><span data-i18n="listen.mode"></span>
-          <select id="ls-mode">
+          <select id="ls-mode" data-persist>
             <option value="auto" data-i18n="listen.mode.auto"></option>
             <option value="wfm" data-i18n="listen.mode.wfm"></option>
             <option value="nfm" data-i18n="listen.mode.nfm"></option>
@@ -72,7 +92,7 @@
           </select>
         </label>
         <label><span data-i18n="listen.gain"></span>
-          <select id="ls-gain">
+          <select id="ls-gain" data-persist>
             <option value="-1" data-i18n="listen.gain.auto"></option>
             <option value="10">10 dB</option>
             <option value="20">20 dB</option>
@@ -83,14 +103,18 @@
         </label>
       </div>
       <div class="row2">
-        <label><span data-i18n="listen.bw"></span><input id="ls-bw" type="number" min="0" step="0.1" data-i18n-ph="listen.bw.ph"></label>
-        <label><span data-i18n="listen.vol"></span><input id="ls-vol" type="range" min="0" max="100" value="80"></label>
+        <label><span data-i18n="listen.bw"></span><input id="ls-bw" data-persist type="number" inputmode="decimal" min="0" step="0.1" data-i18n-ph="listen.bw.ph"></label>
+        <label><span data-i18n="listen.vol"></span><input id="ls-vol" data-persist type="range" min="0" max="100" value="80"></label>
       </div>
-      <label class="chk"><input id="ls-browser" type="checkbox" checked> <span data-i18n="listen.browser"></span></label>
+      <label class="chk"><input id="ls-browser" data-persist type="checkbox" checked> <span data-i18n="listen.browser"></span></label>
       <label class="chk"><input id="ls-speakers" type="checkbox"> <span data-i18n="listen.speakers"></span></label>
       <div class="btns">
         <button id="btn-listen" class="primary" data-i18n="listen.start"></button>
         <button id="btn-stop" disabled data-i18n="listen.stop"></button>
+      </div>
+      <div class="audio-st" id="audio-st" hidden>
+        <span id="audio-st-txt"></span>
+        <button id="btn-audio" type="button" class="primary" data-i18n="audio.enable"></button>
       </div>
       <div class="btns one">
         <button id="btn-rec" disabled></button>
@@ -100,11 +124,11 @@
       <div class="meter-txt"><span id="lv-freq">–</span><span id="lv-db">–</span></div>
     </section>
 
-    <section class="card">
+    <section class="card" data-tab="rds">
       <h2 data-i18n="rds.h"></h2>
       <div class="row2">
-        <label><span data-i18n="rds.freq"></span><input id="rds-freq" type="number" step="0.1" value="100.0"></label>
-        <label><span data-i18n="sweep.gain"></span><input id="rds-gain" type="number" min="0" max="50" step="1" value="30"></label>
+        <label><span data-i18n="rds.freq"></span><input id="rds-freq" data-persist type="number" inputmode="decimal" step="0.1" value="100.0"></label>
+        <label><span data-i18n="sweep.gain"></span><input id="rds-gain" data-persist type="number" inputmode="numeric" min="0" max="50" step="1" value="30"></label>
       </div>
       <div class="btns one"><button id="btn-rds" class="primary" data-i18n="rds.start"></button></div>
       <div class="rds-box" id="rds-box" hidden>
@@ -115,21 +139,38 @@
       <div class="hint" id="rds-note" data-i18n="rds.help"></div>
     </section>
 
-    <section class="card">
+    <section class="card" data-tab="adsb">
       <h2 data-i18n="adsb.h"></h2>
-      <label><span data-i18n="sweep.gain"></span><input id="ad-gain" type="number" min="0" max="50" step="1" value="45"></label>
+      <label><span data-i18n="sweep.gain"></span><input id="ad-gain" data-persist type="number" inputmode="numeric" min="0" max="50" step="1" value="45"></label>
       <div class="btns">
         <button id="btn-adsb" class="primary" data-i18n="adsb.start"></button>
         <button id="btn-adsb-clear" data-i18n="adsb.clear"></button>
       </div>
+      <div class="btns">
+        <button id="btn-modes" data-i18n="modes.start"></button>
+      </div>
+      <div class="hint" data-i18n="modes.help"></div>
       <div class="hint" data-i18n="adsb.help"></div>
     </section>
 
-    <section class="card">
+    <section class="card" data-tab="aprs">
+      <h2 data-i18n="aprs.h"></h2>
+      <div class="row2">
+        <label><span data-i18n="aprs.freq"></span><input id="ap-freq" data-persist type="number" inputmode="decimal" step="any" value="144.8"></label>
+        <label><span data-i18n="sweep.gain"></span><input id="ap-gain" data-persist type="number" inputmode="numeric" min="0" max="50" step="1" value="40"></label>
+      </div>
+      <div class="btns">
+        <button id="btn-aprs" class="primary" data-i18n="aprs.start"></button>
+        <button id="btn-aprs-clear" data-i18n="aprs.clear"></button>
+      </div>
+      <div class="hint" data-i18n="aprs.help"></div>
+    </section>
+
+    <section class="card" data-tab="tpms">
       <h2 data-i18n="tpms.h"></h2>
       <div class="row2">
-        <label><span data-i18n="tpms.freq"></span><input id="tp-freq" type="number" step="any" value="433.92"></label>
-        <label><span data-i18n="sweep.gain"></span><input id="tp-gain" type="number" min="0" max="50" step="1" value="40"></label>
+        <label><span data-i18n="tpms.freq"></span><input id="tp-freq" data-persist type="number" inputmode="decimal" step="any" value="433.92"></label>
+        <label><span data-i18n="sweep.gain"></span><input id="tp-gain" data-persist type="number" inputmode="numeric" min="0" max="50" step="1" value="40"></label>
       </div>
       <div class="btns">
         <button id="btn-tpms" class="primary" data-i18n="tpms.start"></button>
@@ -138,17 +179,83 @@
       <div class="hint" data-i18n="tpms.help"></div>
     </section>
 
-    <section class="card">
+    <!-- "More" tab: four decoders. On a phone the segmented selector shows one decoder's two cards at a time (data-sub); from 720 px up everything is shown and the selector is hidden. -->
+    <section class="card seg-card" data-tab="more">
+      <div class="seg" id="more-seg" role="tablist" data-i18n-aria="more.label">
+        <button type="button" role="tab" data-sub-btn="sonde" data-job="sonde" data-i18n="more.sonde"></button>
+        <button type="button" role="tab" data-sub-btn="ais" data-job="ais" data-i18n="more.ais"></button>
+        <button type="button" role="tab" data-sub-btn="vdl2" data-job="vdl2" data-i18n="more.vdl2"></button>
+        <button type="button" role="tab" data-sub-btn="sstv" data-job="sstv" data-i18n="more.sstv"></button>
+      </div>
+    </section>
+
+    <section class="card" data-tab="more" data-sub="sonde">
+      <h2 data-i18n="sonde.h"></h2>
+      <label><span data-i18n="sonde.mode"></span>
+        <select id="sd-mode" data-persist>
+          <option value="scan" data-i18n="sonde.mode.scan"></option>
+          <option value="freq" data-i18n="sonde.mode.freq"></option>
+        </select>
+      </label>
+      <div class="row2">
+        <label id="sd-freq-l"><span data-i18n="sonde.freq"></span><input id="sd-freq" data-persist type="number" inputmode="decimal" step="any" value="403.0"></label>
+        <label id="sd-dwell-l"><span data-i18n="sonde.dwell"></span><input id="sd-dwell" data-persist type="number" inputmode="decimal" min="0.5" step="0.5" value="3"></label>
+        <label><span data-i18n="sweep.gain"></span><input id="sd-gain" data-persist type="number" inputmode="numeric" min="0" max="50" step="1" value="40"></label>
+      </div>
+      <div class="btns">
+        <button id="btn-sonde" class="primary" data-i18n="sonde.start"></button>
+        <button id="btn-sonde-clear" data-i18n="sonde.clear"></button>
+      </div>
+      <div class="hint" data-i18n="sonde.help"></div>
+    </section>
+
+    <section class="card" data-tab="more" data-sub="ais">
+      <h2 data-i18n="ais.h"></h2>
+      <label><span data-i18n="sweep.gain"></span><input id="ai-gain" data-persist type="number" inputmode="numeric" min="0" max="50" step="1" value="40"></label>
+      <div class="btns">
+        <button id="btn-ais" class="primary" data-i18n="ais.start"></button>
+        <button id="btn-ais-clear" data-i18n="ais.clear"></button>
+      </div>
+      <div class="hint" data-i18n="ais.help"></div>
+    </section>
+
+    <section class="card" data-tab="more" data-sub="vdl2">
+      <h2 data-i18n="vdl2.h"></h2>
+      <div class="row2">
+        <label><span data-i18n="vdl2.freq"></span><input id="vd-freq" data-persist type="number" inputmode="decimal" step="any" value="136.8"></label>
+        <label><span data-i18n="sweep.gain"></span><input id="vd-gain" data-persist type="number" inputmode="numeric" min="0" max="50" step="1" value="40"></label>
+      </div>
+      <div class="btns">
+        <button id="btn-vdl2" class="primary" data-i18n="vdl2.start"></button>
+        <button id="btn-vdl2-clear" data-i18n="vdl2.clear"></button>
+      </div>
+      <div class="hint" data-i18n="vdl2.help"></div>
+    </section>
+
+    <section class="card" data-tab="more" data-sub="sstv">
+      <h2 data-i18n="sstv.h"></h2>
+      <div class="row2">
+        <label><span data-i18n="sstv.freq"></span><input id="ss-freq" data-persist type="number" inputmode="decimal" step="any" value="145.8"></label>
+        <label><span data-i18n="sweep.gain"></span><input id="ss-gain" data-persist type="number" inputmode="numeric" min="0" max="50" step="1" value="40"></label>
+      </div>
+      <div class="btns">
+        <button id="btn-sstv" class="primary" data-i18n="sstv.start"></button>
+        <button id="btn-sstv-clear" data-i18n="sstv.clear"></button>
+      </div>
+      <div class="hint" data-i18n="sstv.help"></div>
+    </section>
+
+    <section class="card" data-tab="files">
       <h2 data-i18n="rec.iq.h"></h2>
       <label><span data-i18n="rec.iq.freq"></span>
         <div class="freqrow2">
-          <input id="iq-freq" type="number" step="any" value="433.92">
-          <button id="iq-use-listen" class="small" data-i18n="rec.iq.useListen"></button>
+          <input id="iq-freq" data-persist type="number" inputmode="decimal" step="any" value="433.92">
+          <button id="iq-use-listen" type="button" class="small" data-i18n="rec.iq.useListen"></button>
         </div>
       </label>
       <div class="row2">
         <label><span data-i18n="rec.iq.rate"></span>
-          <select id="iq-rate">
+          <select id="iq-rate" data-persist>
             <option value="250000">0.25 MS/s</option>
             <option value="1024000" selected>1.024 MS/s</option>
             <option value="1920000">1.92 MS/s</option>
@@ -156,9 +263,9 @@
             <option value="2400000">2.4 MS/s</option>
           </select>
         </label>
-        <label><span data-i18n="rec.iq.secs"></span><input id="iq-secs" type="number" min="1" step="1" value="10"></label>
+        <label><span data-i18n="rec.iq.secs"></span><input id="iq-secs" data-persist type="number" inputmode="numeric" min="1" step="1" value="10"></label>
       </div>
-      <label><span data-i18n="sweep.gain"></span><input id="iq-gain" type="number" min="0" max="50" step="1" value="40"></label>
+      <label><span data-i18n="sweep.gain"></span><input id="iq-gain" data-persist type="number" inputmode="numeric" min="0" max="50" step="1" value="40"></label>
       <div class="hint" id="iq-size"></div>
       <div class="btns">
         <button id="btn-iq" class="primary" data-i18n="rec.iq.start"></button>
@@ -170,33 +277,38 @@
   </aside>
 
   <main>
-    <section class="card">
+    <section class="card" data-tab="sweep" data-unlock-audio>
       <div class="card-h">
         <h2><span data-i18n="spectrum.h"></span> <span id="sp-info" class="dim"></span></h2>
-        <div>
-          <button id="btn-reset" class="small" data-i18n="spectrum.reset"></button>
+        <div class="zoombtns">
+          <button id="btn-zout" type="button" class="small" data-i18n-title="spectrum.zoomOut" data-i18n-aria="spectrum.zoomOut">−</button>
+          <button id="btn-zin" type="button" class="small" data-i18n-title="spectrum.zoomIn" data-i18n-aria="spectrum.zoomIn">+</button>
+          <button id="btn-reset" type="button" class="small" data-i18n="spectrum.reset"></button>
         </div>
       </div>
-      <div class="canvas-wrap"><canvas id="spec" data-h="340" height="340"></canvas><div id="tip" class="tip" hidden></div></div>
+      <div class="canvas-wrap"><canvas id="spec" data-h="340" data-hm="260" height="340"></canvas><div id="tip" class="tip" hidden></div></div>
       <div class="hint" data-i18n="spectrum.help"></div>
     </section>
 
-    <section class="card">
+    <section class="card" data-tab="listen" data-unlock-audio>
       <div class="card-h"><h2><span data-i18n="live.h"></span> <span id="live-info" class="dim"></span></h2></div>
-      <div class="canvas-wrap"><canvas id="live" data-h="110" height="110"></canvas></div>
+      <div class="canvas-wrap"><canvas id="live" data-h="110" data-hm="120" height="110"></canvas></div>
       <div class="canvas-wrap"><canvas id="wf" width="512" height="170"></canvas></div>
       <div class="hint" data-i18n="live.help"></div>
     </section>
 
-    <section class="card">
+    <section class="card" data-tab="sweep" data-unlock-audio>
       <div class="card-h">
         <h2><span data-i18n="peaks.h"></span> <span id="pk-count" class="dim"></span></h2>
         <div class="filters">
-          <label class="chk"><input id="f-spur" type="checkbox" checked> <span data-i18n="peaks.hideSpur"></span></label>
-          <label><span id="f-snr-l"></span> <input id="f-snr" type="range" min="4" max="50" value="10"></label>
+          <label class="chk"><input id="f-spur" data-persist type="checkbox" checked> <span data-i18n="peaks.hideSpur"></span></label>
+          <label><span id="f-snr-l"></span> <input id="f-snr" data-persist type="range" min="4" max="50" value="10"></label>
+          <label class="pk-sort-l"><span data-i18n="peaks.sortBy"></span>
+            <select id="pk-sort"></select>
+          </label>
         </div>
       </div>
-      <div class="tbl-wrap">
+      <div class="tbl-wrap tbl-cards">
         <table id="tbl">
           <thead><tr>
             <th data-k="freq_hz" data-i18n="peaks.col.freq"></th><th data-k="db" data-i18n="peaks.col.level"></th>
@@ -208,9 +320,9 @@
       </div>
     </section>
 
-    <section class="card">
+    <section class="card" data-tab="adsb">
       <div class="card-h"><h2><span data-i18n="adsb.table.h"></span> <span id="ad-count" class="dim"></span></h2></div>
-      <div class="tbl-wrap">
+      <div class="tbl-wrap tbl-cards">
         <table id="ad-tbl">
           <thead><tr>
             <th data-i18n="adsb.col.icao"></th><th data-i18n="adsb.col.call"></th><th data-i18n="adsb.col.alt"></th>
@@ -223,9 +335,39 @@
       <div class="hint" id="ad-none" data-i18n="adsb.none"></div>
     </section>
 
-    <section class="card">
+    <section class="card" data-tab="adsb">
+      <div class="card-h"><h2><span data-i18n="modes.table.h"></span> <span id="ms-count" class="dim"></span></h2></div>
+      <div class="tbl-wrap tbl-cards">
+        <table id="ms-tbl">
+          <thead><tr>
+            <th data-i18n="adsb.col.icao"></th><th data-i18n="adsb.col.call"></th><th data-i18n="modes.col.squawk"></th>
+            <th data-i18n="adsb.col.alt"></th><th data-i18n="modes.col.bds"></th>
+            <th data-i18n="adsb.col.msgs"></th><th data-i18n="adsb.col.last"></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="hint" id="ms-none" data-i18n="modes.none"></div>
+    </section>
+
+    <section class="card" data-tab="aprs">
+      <div class="card-h"><h2><span data-i18n="aprs.table.h"></span> <span id="ap-count" class="dim"></span></h2></div>
+      <div class="tbl-wrap tbl-cards">
+        <table id="ap-tbl">
+          <thead><tr>
+            <th data-i18n="aprs.col.call"></th><th data-i18n="aprs.col.type"></th><th data-i18n="adsb.col.pos"></th>
+            <th data-i18n="aprs.col.move"></th><th data-i18n="aprs.col.text"></th>
+            <th data-i18n="adsb.col.msgs"></th><th data-i18n="adsb.col.last"></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="hint" id="ap-none" data-i18n="aprs.none"></div>
+    </section>
+
+    <section class="card" data-tab="tpms">
       <div class="card-h"><h2><span data-i18n="tpms.table.h"></span> <span id="tp-count" class="dim"></span></h2></div>
-      <div class="tbl-wrap">
+      <div class="tbl-wrap tbl-cards">
         <table id="tp-tbl">
           <thead><tr>
             <th data-i18n="tpms.col.model"></th><th data-i18n="tpms.col.id"></th><th data-i18n="tpms.col.pressure"></th>
@@ -238,9 +380,69 @@
       <div class="hint" id="tp-none" data-i18n="tpms.none"></div>
     </section>
 
-    <section class="card">
+    <section class="card" data-tab="more" data-sub="sonde">
+      <div class="card-h"><h2><span data-i18n="sonde.table.h"></span> <span id="sd-count" class="dim"></span></h2></div>
+      <div class="tbl-wrap tbl-cards">
+        <table id="sd-tbl" class="tbl-n">
+          <thead><tr>
+            <th class="l" data-i18n="sonde.col.serial"></th><th data-i18n="sonde.col.freq"></th><th data-i18n="adsb.col.pos"></th>
+            <th data-i18n="adsb.col.alt"></th><th data-i18n="sonde.col.ascent"></th><th class="l" data-i18n="sonde.col.state"></th>
+            <th data-i18n="sonde.col.batt"></th><th data-i18n="sonde.col.track"></th><th data-i18n="adsb.col.last"></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="hint" id="sd-none" data-i18n="sonde.none"></div>
+    </section>
+
+    <section class="card" data-tab="more" data-sub="ais">
+      <div class="card-h"><h2><span data-i18n="ais.table.h"></span> <span id="ai-count" class="dim"></span></h2></div>
+      <div class="tbl-wrap tbl-cards">
+        <table id="ai-tbl" class="tbl-n">
+          <thead><tr>
+            <th class="l" data-i18n="ais.col.mmsi"></th><th class="l" data-i18n="ais.col.name"></th><th class="l" data-i18n="ais.col.country"></th>
+            <th class="l" data-i18n="ais.col.type"></th><th data-i18n="adsb.col.pos"></th><th data-i18n="ais.col.move"></th>
+            <th class="l" data-i18n="ais.col.dest"></th><th data-i18n="adsb.col.last"></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="hint" id="ai-none" data-i18n="ais.none"></div>
+    </section>
+
+    <section class="card" data-tab="more" data-sub="vdl2">
+      <div class="card-h"><h2><span data-i18n="vdl2.table.h"></span> <span id="vd-count" class="dim"></span></h2></div>
+      <div class="tbl-wrap tbl-cards">
+        <table id="vd-tbl" class="tbl-n">
+          <thead><tr>
+            <th class="l" data-i18n="vdl2.col.addr"></th><th class="l" data-i18n="vdl2.col.kind"></th><th class="l" data-i18n="vdl2.col.reg"></th>
+            <th data-i18n="vdl2.col.freq"></th><th data-i18n="vdl2.col.level"></th><th class="l" data-i18n="vdl2.col.last"></th>
+            <th data-i18n="adsb.col.msgs"></th><th data-i18n="adsb.col.last"></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="hint" id="vd-none" data-i18n="vdl2.none"></div>
+    </section>
+
+    <section class="card" data-tab="more" data-sub="vdl2">
+      <div class="card-h">
+        <h2><span data-i18n="vdl2.log.h"></span> <span id="vd-log-count" class="dim"></span></h2>
+        <label class="chk"><input id="vd-acars" data-persist type="checkbox"> <span data-i18n="vdl2.log.acars"></span></label>
+      </div>
+      <div class="log" id="vd-log" aria-live="off"></div>
+      <div class="hint" id="vd-log-none" data-i18n="vdl2.log.none"></div>
+    </section>
+
+    <section class="card" data-tab="more" data-sub="sstv">
+      <div class="card-h"><h2><span data-i18n="sstv.pics.h"></span> <span id="ss-count" class="dim"></span></h2></div>
+      <div class="sstv-grid" id="ss-grid"></div>
+      <div class="hint" id="ss-none" data-i18n="sstv.none"></div>
+    </section>
+
+    <section class="card" data-tab="files">
       <div class="card-h"><h2><span data-i18n="rec.list.h"></span> <span id="rec-dir" class="dim"></span></h2></div>
-      <div class="tbl-wrap">
+      <div class="tbl-wrap tbl-cards">
         <table id="rectbl">
           <thead><tr>
             <th data-i18n="rec.list.col.name"></th><th data-i18n="rec.list.col.type"></th><th data-i18n="rec.list.col.size"></th>
@@ -253,15 +455,52 @@
   </main>
 </div>
 <footer class="foot" data-i18n="footer"></footer>
+
+<!-- Bottom tab bar (shown below 720 px only). One button per data-tab; data-job = the server state that marks it busy. -->
+<nav id="tabbar" class="tabbar" data-i18n-aria="nav.label">
+  <button type="button" data-tab-btn="sweep" data-job="scan">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 18V13M9 18V8M13 18v-8M17 18V5"/></svg><span data-i18n="tab.sweep"></span>
+  </button>
+  <button type="button" data-tab-btn="listen" data-job="listen">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><span data-i18n="tab.listen"></span>
+  </button>
+  <button type="button" data-tab-btn="rds" data-job="rds">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12v8M9 20h6M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 5a10 10 0 0 0 0 14M19.1 5a10 10 0 0 1 0 14"/><circle cx="12" cy="12" r="1.5"/></svg><span data-i18n="tab.rds"></span>
+  </button>
+  <button type="button" data-tab-btn="adsb" data-job="adsb modes">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v-1.7l-7.5-4.5V4.5a1.5 1.5 0 0 0-3 0v4.8L3 13.8v1.7l7.5-2.2v4.4L8.7 19.5V21L12 20l3.3 1v-1.5l-1.8-1.8v-4.4z"/></svg><span data-i18n="tab.adsb"></span>
+  </button>
+  <button type="button" data-tab-btn="aprs" data-job="aprs">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.2A6 6 0 0 1 18 10.8C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg><span data-i18n="tab.aprs"></span>
+  </button>
+  <button type="button" data-tab-btn="tpms" data-job="tpms">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v5.3M12 15.2v5.3M3.5 12h5.3M15.2 12h5.3"/></svg><span data-i18n="tab.tpms"></span>
+  </button>
+  <button type="button" data-tab-btn="more" data-job="sonde ais vdl2 sstv">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg><span data-i18n="tab.more"></span>
+  </button>
+  <button type="button" data-tab-btn="files" data-job="record">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/><circle cx="12" cy="15" r="2.2"/></svg><span data-i18n="tab.files"></span>
+  </button>
+</nav>
+
 <script src="mode.js"></script>
 <script src="strings.js"></script>
 <script src="browser.js"></script>
 <script src="hooks.js"></script>
+<script src="ui.js"></script>
 <script src="audio.js"></script>
 <script src="record.js"></script>
 <script src="tpms.js"></script>
 <script src="rds.js"></script>
 <script src="adsb.js"></script>
+<script src="modes.js"></script>
+<script src="aprs.js"></script>
+<script src="more.js"></script>
+<script src="sonde.js"></script>
+<script src="ais.js"></script>
+<script src="vdl2.js"></script>
+<script src="sstv.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

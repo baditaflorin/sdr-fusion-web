@@ -33,6 +33,9 @@ function adRender() {
 }
 
 SDR.onEvent.adsb = (m) => { AD.list.set(m.aircraft.icao, m.aircraft); adRender(); };
+SDR.onReconnect.push(() => {
+  api('adsb/aircraft').then((r) => { (r.aircraft || []).forEach((a) => AD.list.set(a.icao, a)); adRender(); }).catch(() => {});
+});
 SDR.onEvent.adsb_clear = () => { AD.list.clear(); adRender(); };
 
 SDR.onStatus.push((st) => {

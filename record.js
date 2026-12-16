@@ -103,13 +103,14 @@ SDR.onEvent.record = (m) => {
   }
 };
 SDR.onEvent.recordings = () => loadRecordings();
+SDR.onReconnect.push(loadRecordings);
 
 SDR.onInit.push(() => {
   $('#btn-rec').addEventListener('click', toggleAudioRec);
   $('#btn-iq').addEventListener('click', startIq);
   $('#btn-iq-stop').addEventListener('click', () => api('record', 'POST', { kind: 'iq', action: 'stop' }).catch((e) => showBanner(e.message)));
   ['#iq-rate', '#iq-secs'].forEach((s) => $(s).addEventListener('input', updateIqSize));
-  $('#iq-use-listen').addEventListener('click', () => { $('#iq-freq').value = $('#ls-freq').value; });
+  $('#iq-use-listen').addEventListener('click', () => { $('#iq-freq').value = $('#ls-freq').value; Persist.save($('#iq-freq')); });
   updateIqSize();
   loadRecordings();
 });

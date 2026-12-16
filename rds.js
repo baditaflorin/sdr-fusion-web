@@ -11,6 +11,7 @@ function rdsShow(m) {
 }
 
 SDR.onEvent.rds = rdsShow;
+SDR.onReconnect.push(() => { api('rds/state').then((r) => { if (r.station && r.station.groups > 0) rdsShow(r); }).catch(() => {}); });
 
 SDR.onStatus.push((st) => {
   const b = $('#btn-rds');
