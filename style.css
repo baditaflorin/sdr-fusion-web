@@ -105,3 +105,7 @@ a.btnlink:hover { border-color: var(--accent); }
 #webusb .msg { color: var(--dim); }
 #webusb .msg.ok { color: var(--ok); }
 #webusb .msg.bad { color: var(--bad); }
+
+.rds-box { margin: .6em 0; padding: .6em .8em; background: var(--panel-2); border-radius: 8px; }
+.rds-ps { font: 600 1.6rem/1.2 ui-monospace, Menlo, monospace; letter-spacing: .08em; }
+.rds-rt { margin-top: .3em; min-height: 1.2em; word-break: break-word; }

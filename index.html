@@ -101,6 +101,31 @@
     </section>
 
     <section class="card">
+      <h2 data-i18n="rds.h"></h2>
+      <div class="row2">
+        <label><span data-i18n="rds.freq"></span><input id="rds-freq" type="number" step="0.1" value="100.0"></label>
+        <label><span data-i18n="sweep.gain"></span><input id="rds-gain" type="number" min="0" max="50" step="1" value="30"></label>
+      </div>
+      <div class="btns one"><button id="btn-rds" class="primary" data-i18n="rds.start"></button></div>
+      <div class="rds-box" id="rds-box" hidden>
+        <div class="rds-ps" id="rds-ps">–</div>
+        <div class="rds-rt" id="rds-rt"></div>
+        <div class="hint" id="rds-meta"></div>
+      </div>
+      <div class="hint" id="rds-note" data-i18n="rds.help"></div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="adsb.h"></h2>
+      <label><span data-i18n="sweep.gain"></span><input id="ad-gain" type="number" min="0" max="50" step="1" value="45"></label>
+      <div class="btns">
+        <button id="btn-adsb" class="primary" data-i18n="adsb.start"></button>
+        <button id="btn-adsb-clear" data-i18n="adsb.clear"></button>
+      </div>
+      <div class="hint" data-i18n="adsb.help"></div>
+    </section>
+
+    <section class="card">
       <h2 data-i18n="tpms.h"></h2>
       <div class="row2">
         <label><span data-i18n="tpms.freq"></span><input id="tp-freq" type="number" step="any" value="433.92"></label>
@@ -184,6 +209,21 @@
     </section>
 
     <section class="card">
+      <div class="card-h"><h2><span data-i18n="adsb.table.h"></span> <span id="ad-count" class="dim"></span></h2></div>
+      <div class="tbl-wrap">
+        <table id="ad-tbl">
+          <thead><tr>
+            <th data-i18n="adsb.col.icao"></th><th data-i18n="adsb.col.call"></th><th data-i18n="adsb.col.alt"></th>
+            <th data-i18n="adsb.col.pos"></th><th data-i18n="adsb.col.speed"></th><th data-i18n="adsb.col.vr"></th>
+            <th data-i18n="adsb.col.msgs"></th><th data-i18n="adsb.col.last"></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="hint" id="ad-none" data-i18n="adsb.none"></div>
+    </section>
+
+    <section class="card">
       <div class="card-h"><h2><span data-i18n="tpms.table.h"></span> <span id="tp-count" class="dim"></span></h2></div>
       <div class="tbl-wrap">
         <table id="tp-tbl">
@@ -220,6 +260,8 @@
 <script src="audio.js"></script>
 <script src="record.js"></script>
 <script src="tpms.js"></script>
+<script src="rds.js"></script>
+<script src="adsb.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
