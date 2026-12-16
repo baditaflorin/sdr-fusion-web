@@ -101,6 +101,19 @@
     </section>
 
     <section class="card">
+      <h2 data-i18n="tpms.h"></h2>
+      <div class="row2">
+        <label><span data-i18n="tpms.freq"></span><input id="tp-freq" type="number" step="any" value="433.92"></label>
+        <label><span data-i18n="sweep.gain"></span><input id="tp-gain" type="number" min="0" max="50" step="1" value="40"></label>
+      </div>
+      <div class="btns">
+        <button id="btn-tpms" class="primary" data-i18n="tpms.start"></button>
+        <button id="btn-tpms-clear" data-i18n="tpms.clear"></button>
+      </div>
+      <div class="hint" data-i18n="tpms.help"></div>
+    </section>
+
+    <section class="card">
       <h2 data-i18n="rec.iq.h"></h2>
       <label><span data-i18n="rec.iq.freq"></span>
         <div class="freqrow2">
@@ -171,6 +184,21 @@
     </section>
 
     <section class="card">
+      <div class="card-h"><h2><span data-i18n="tpms.table.h"></span> <span id="tp-count" class="dim"></span></h2></div>
+      <div class="tbl-wrap">
+        <table id="tp-tbl">
+          <thead><tr>
+            <th data-i18n="tpms.col.model"></th><th data-i18n="tpms.col.id"></th><th data-i18n="tpms.col.pressure"></th>
+            <th data-i18n="tpms.col.temp"></th><th data-i18n="tpms.col.level"></th><th data-i18n="tpms.col.tx"></th>
+            <th data-i18n="tpms.col.last"></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="hint" id="tp-none" data-i18n="tpms.none"></div>
+    </section>
+
+    <section class="card">
       <div class="card-h"><h2><span data-i18n="rec.list.h"></span> <span id="rec-dir" class="dim"></span></h2></div>
       <div class="tbl-wrap">
         <table id="rectbl">
@@ -191,6 +219,7 @@
 <script src="hooks.js"></script>
 <script src="audio.js"></script>
 <script src="record.js"></script>
+<script src="tpms.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
