@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDR</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>SDR <span class="sub" data-i18n="title.sub"></span></h1>
+  <div class="hdr-right">
+    <span id="dongle" class="chip" data-i18n-title="chip.dongle.title"></span>
+    <span id="state" class="chip st-idle"></span>
+  </div>
+</header>
+<div id="banner" class="banner" hidden></div>
+
+<div class="layout">
+  <aside>
+    <section class="card">
+      <h2 data-i18n="sweep.h"></h2>
+      <label><span data-i18n="sweep.preset"></span>
+        <select id="preset"></select>
+      </label>
+      <div class="row2">
+        <label><span data-i18n="sweep.from"></span><input id="sc-start" type="number" step="any" value="25"></label>
+        <label><span data-i18n="sweep.to"></span><input id="sc-end" type="number" step="any" value="1766"></label>
+      </div>
+      <div class="row2">
+        <label><span data-i18n="sweep.gain"></span><input id="sc-gain" type="number" min="0" max="50" step="1" value="40"></label>
+        <label><span data-i18n="sweep.res"></span>
+          <select id="sc-bin">
+            <option value="5000">5 kHz</option>
+            <option value="10000">10 kHz</option>
+            <option value="20000" selected>20 kHz</option>
+            <option value="50000">50 kHz</option>
+            <option value="100000">100 kHz</option>
+          </select>
+        </label>
+      </div>
+      <label><span id="sc-thr-l"></span>
+        <input id="sc-thr" type="range" min="4" max="25" value="8">
+      </label>
+      <div class="btns">
+        <button id="btn-scan" class="primary" data-i18n="sweep.start"></button>
+        <button id="btn-cancel" disabled data-i18n="sweep.cancel"></button>
+      </div>
+      <div class="progress" id="progress" hidden><div id="progress-bar"></div></div>
+      <div class="hint" id="scan-hint"></div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="listen.h"></h2>
+      <label><span data-i18n="listen.freq"></span>
+        <div class="freqrow">
+          <button id="f-dn" data-i18n-title="listen.step.down">−</button>
+          <input id="ls-freq" type="number" step="any" value="100.0">
+          <button id="f-up" data-i18n-title="listen.step.up">+</button>
+        </div>
+      </label>
+      <div class="row2">
+        <label><span data-i18n="listen.mode"></span>
+          <select id="ls-mode">
+            <option value="auto" data-i18n="listen.mode.auto"></option>
+            <option value="wfm" data-i18n="listen.mode.wfm"></option>
+            <option value="nfm" data-i18n="listen.mode.nfm"></option>
+            <option value="am" data-i18n="listen.mode.am"></option>
+            <option value="usb" data-i18n="listen.mode.usb"></option>
+            <option value="lsb" data-i18n="listen.mode.lsb"></option>
+          </select>
+        </label>
+        <label><span data-i18n="listen.gain"></span>
+          <select id="ls-gain">
+            <option value="-1" data-i18n="listen.gain.auto"></option>
+            <option value="10">10 dB</option>
+            <option value="20">20 dB</option>
+            <option value="30">30 dB</option>
+            <option value="40">40 dB</option>
+            <option value="49.6">49.6 dB</option>
+          </select>
+        </label>
+      </div>
+      <div class="row2">
+        <label><span data-i18n="listen.bw"></span><input id="ls-bw" type="number" min="0" step="0.1" data-i18n-ph="listen.bw.ph"></label>
+        <label><span data-i18n="listen.vol"></span><input id="ls-vol" type="range" min="0" max="100" value="80"></label>
+      </div>
+      <label class="chk"><input id="ls-browser" type="checkbox" checked> <span data-i18n="listen.browser"></span></label>
+      <label class="chk"><input id="ls-speakers" type="checkbox"> <span data-i18n="listen.speakers"></span></label>
+      <div class="btns">
+        <button id="btn-listen" class="primary" data-i18n="listen.start"></button>
+        <button id="btn-stop" disabled data-i18n="listen.stop"></button>
+      </div>
+      <div class="btns one">
+        <button id="btn-rec" disabled></button>
+      </div>
+      <div class="hint" id="rec-note"></div>
+      <div class="meter" data-i18n-title="listen.meter.title"><div id="meter-bar"></div></div>
+      <div class="meter-txt"><span id="lv-freq">–</span><span id="lv-db">–</span></div>
+    </section>
+
+    <section class="card">
+      <h2 data-i18n="rec.iq.h"></h2>
+      <label><span data-i18n="rec.iq.freq"></span>
+        <div class="freqrow2">
+          <input id="iq-freq" type="number" step="any" value="433.92">
+          <button id="iq-use-listen" class="small" data-i18n="rec.iq.useListen"></button>
+        </div>
+      </label>
+      <div class="row2">
+        <label><span data-i18n="rec.iq.rate"></span>
+          <select id="iq-rate">
+            <option value="250000">0.25 MS/s</option>
+            <option value="1024000" selected>1.024 MS/s</option>
+            <option value="1920000">1.92 MS/s</option>
+            <option value="2048000">2.048 MS/s</option>
+            <option value="2400000">2.4 MS/s</option>
+          </select>
+        </label>
+        <label><span data-i18n="rec.iq.secs"></span><input id="iq-secs" type="number" min="1" step="1" value="10"></label>
+      </div>
+      <label><span data-i18n="sweep.gain"></span><input id="iq-gain" type="number" min="0" max="50" step="1" value="40"></label>
+      <div class="hint" id="iq-size"></div>
+      <div class="btns">
+        <button id="btn-iq" class="primary" data-i18n="rec.iq.start"></button>
+        <button id="btn-iq-stop" disabled data-i18n="rec.iq.stop"></button>
+      </div>
+      <div class="progress" id="iq-prog" hidden><div id="iq-bar"></div></div>
+      <div class="hint" id="iq-txt"></div>
+    </section>
+  </aside>
+
+  <main>
+    <section class="card">
+      <div class="card-h">
+        <h2><span data-i18n="spectrum.h"></span> <span id="sp-info" class="dim"></span></h2>
+        <div>
+          <button id="btn-reset" class="small" data-i18n="spectrum.reset"></button>
+        </div>
+      </div>
+      <div class="canvas-wrap"><canvas id="spec" data-h="340" height="340"></canvas><div id="tip" class="tip" hidden></div></div>
+      <div class="hint" data-i18n="spectrum.help"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2><span data-i18n="live.h"></span> <span id="live-info" class="dim"></span></h2></div>
+      <div class="canvas-wrap"><canvas id="live" data-h="110" height="110"></canvas></div>
+      <div class="canvas-wrap"><canvas id="wf" width="512" height="170"></canvas></div>
+      <div class="hint" data-i18n="live.help"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-h">
+        <h2><span data-i18n="peaks.h"></span> <span id="pk-count" class="dim"></span></h2>
+        <div class="filters">
+          <label class="chk"><input id="f-spur" type="checkbox" checked> <span data-i18n="peaks.hideSpur"></span></label>
+          <label><span id="f-snr-l"></span> <input id="f-snr" type="range" min="4" max="50" value="10"></label>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table id="tbl">
+          <thead><tr>
+            <th data-k="freq_hz" data-i18n="peaks.col.freq"></th><th data-k="db" data-i18n="peaks.col.level"></th>
+            <th data-k="snr_db" data-i18n="peaks.col.snr"></th><th data-k="bw_hz" data-i18n="peaks.col.width"></th>
+            <th data-k="band" data-i18n="peaks.col.band"></th><th></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><h2><span data-i18n="rec.list.h"></span> <span id="rec-dir" class="dim"></span></h2></div>
+      <div class="tbl-wrap">
+        <table id="rectbl">
+          <thead><tr>
+            <th data-i18n="rec.list.col.name"></th><th data-i18n="rec.list.col.type"></th><th data-i18n="rec.list.col.size"></th>
+            <th data-i18n="rec.list.col.when"></th><th data-i18n="rec.list.col.info"></th><th></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+<footer class="foot" data-i18n="footer"></footer>
+<script src="mode.js"></script>
+<script src="strings.js"></script>
+<script src="browser.js"></script>
+<script src="hooks.js"></script>
+<script src="audio.js"></script>
+<script src="record.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
