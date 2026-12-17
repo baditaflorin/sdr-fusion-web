@@ -1,5 +1,7 @@
 // Map view (More > Map) and the reusable MapView.attach(containerEl, {layers}): one slippy map for ADS-B aircraft, APRS stations,
-// radiosondes, AIS ships, the selected satellite pass, this receiver, range rings and the long-term flight-path heat map.
+// radiosondes, AIS ships, the selected satellite pass, airports (open data, web/airports.js), mobile cell towers (the Cells tool's
+// /api/cells/sites), this receiver, range rings and the long-term flight-path heat map. It is also the control room: one chip per
+// layer with a live count and, for the layers that have a decoder, a start/stop button (MapCtl below).
 // No map library: the engine below draws OpenStreetMap raster tiles (or, offline, the coastline outline served by
 // /api/map/coast) on a <canvas>. Everything from the air (callsigns, names, comments) is only ever drawn on the canvas or put in
 // the page with textContent. See docs/MAP.md.
@@ -29,7 +31,7 @@ addStrings({
   'map.tiles.down': 'Map tiles cannot be loaded (no internet?). Showing the coastline instead; tiles are tried again in a minute.',
   'map.tiles.off': 'Offline: showing the coastline outline only.',
   'map.privacy': 'Map tiles come from tile.openstreetmap.org: that server sees your internet address and the area you look at. Turn Offline on to avoid that.',
-  'map.empty': 'Nothing to show on the map yet. Start ADS-B, APRS, radiosonde or AIS to see objects here.',
+  'map.empty': 'Nothing to show on the map yet. Press the play button on Aircraft, Ships, Balloons or APRS to start it.',
   'map.scale.nm': '{0} nm',
   'map.scale.km': '{0} km',
   'map.scale.m': '{0} m',
@@ -106,6 +108,90 @@ addStrings({
   'map.heat.confirm': 'Delete the whole flight-path history ({0} positions on {1} days)? This cannot be undone.',
   'map.heat.cleared': 'History cleared.',
   'map.heat.clearing': 'Clearing...',
+  // ---- control room: layer chips, start/stop, summary ----
+  'map.ctl.group': 'Map layers',
+  'map.chip.aircraft': 'Aircraft',
+  'map.chip.ais': 'Ships',
+  'map.chip.sonde': 'Balloons',
+  'map.chip.aprs': 'APRS',
+  'map.chip.sat': 'Satellite',
+  'map.chip.airports': 'Airports',
+  'map.chip.cells': 'Cells',
+  'map.chip.me': 'Me',
+  'map.chip.rings': 'Rings',
+  'map.chip.heat': 'History',
+  'map.layer.airports': 'Airports',
+  'map.layer.cells': 'Mobile cell towers',
+  'map.ctl.show': 'Show {0}',
+  'map.ctl.hide': 'Hide {0}',
+  'map.ctl.start': 'Start {0}',
+  'map.ctl.stop': 'Stop {0}',
+  'map.ctl.arm': 'Arm the selected pass',
+  'map.ctl.cancel': 'Cancel the armed pass',
+  'map.ctl.stops': 'Stops {0}',
+  'map.ctl.go': 'Start {0}',
+  'map.ctl.keep': 'Keep it',
+  'map.ctl.pick.pass': 'Pick a satellite pass in the Pass planner first.',
+  'map.ctl.pick.freq': 'Pick a signal frequency in the Pass planner first.',
+  'map.ctl.err': 'Could not start {0}: {1}',
+  'map.ctl.zoomin': 'Zoom in to see airports',
+  'map.sum.h': 'On the map',
+  'map.sum.none': 'Nothing on the map yet',
+  'map.sum.aircraft': '{0} aircraft',
+  'map.sum.aircraft.1': '1 aircraft',
+  'map.sum.ais': '{0} ships',
+  'map.sum.ais.1': '1 ship',
+  'map.sum.sonde': '{0} balloons',
+  'map.sum.sonde.1': '1 balloon',
+  'map.sum.aprs': '{0} APRS stations',
+  'map.sum.aprs.1': '1 APRS station',
+  'map.sum.sat': '1 satellite',
+  'map.sum.sat.1': '1 satellite',
+  'map.sum.airports': '{0} airports in view',
+  'map.sum.airports.1': '1 airport in view',
+  'map.sum.cells': '{0} cell towers',
+  'map.sum.cells.1': '1 cell tower',
+  'map.legend.h': 'Cell operators',
+  'map.legend.n': '{0} more',
+  'map.act.track': 'Track',
+  'map.act.untrack': 'Stop tracking',
+  'map.act.open': 'Open in tool',
+  'map.act.zoom': 'Zoom here',
+  'map.i.airport': 'Airport {0}',
+  'map.i.cell': 'Cell tower {0}',
+  'map.f.trail': 'Trail',
+  'map.trail': '{0} positions, {1}',
+  'map.f.airport': 'Nearest airport',
+  'map.airport.near': '{0} {1}, {2} {3}',
+  'map.f.iata': 'IATA',
+  'map.f.elev': 'Elevation',
+  'map.f.size': 'Size',
+  'map.airport.large': 'Large airport',
+  'map.airport.medium': 'Medium airport',
+  'map.f.source': 'Source',
+  'map.airport.src': 'OurAirports (public domain), not live',
+  'map.f.operator': 'Operator',
+  'map.f.tech': 'Technology',
+  'map.f.plmn': 'Network code',
+  'map.f.country': 'Country',
+  'map.f.level': 'Signal',
+  'map.f.bearing': 'Direction',
+  'map.f.rises': 'Rises',
+  'map.f.sets': 'Sets',
+  'map.f.peak': 'Peak elevation',
+  'map.f.dir': 'Moves from',
+  'map.f.pass': 'Pass',
+  'map.pass.soon': 'rises in {0}',
+  'map.pass.up': 'above the horizon, sets in {0}',
+  'map.pass.done': 'ended {0} ago',
+  'map.pass.dir': '{0} to {1}',
+  'map.dur.s': '{0} s',
+  'map.dur.m': '{0} min',
+  'map.dur.h': '{0} h {1} min',
+  'map.cell.unknown': 'unknown operator',
+  'map.cell.src': 'Database lookup: the position is what the database says, not measured here',
+  'map.f.provider': 'Database',
+  'map.f.accuracy': 'Accuracy',
 });
 
 // ======================================================================================================================
@@ -365,6 +451,276 @@ function mapGet(path, signal) {
 const mapNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const mapHasPos = (o) => !!o && mapNum(o.lat) && mapNum(o.lon) && Math.abs(o.lat) <= 90 && Math.abs(o.lon) <= 180;
 
+// ======================================================================================================================
+// Control room logic (no DOM): which job a layer needs, what its play button does and what that stops, the body that starts the job,
+// the nearest airport, cell operator colours, the one-line summary. Tested in tests/web/map.test.js.
+// ======================================================================================================================
+const MapCtl = (() => {
+  // type 'live'  = a decoder is behind the layer; its job name is the `state` of the status while it runs
+  // type 'pass'  = the pass scheduler (sat/auto): arming it does not take the dongle until the pass starts
+  // type 'plain' = a switch and nothing else (data that is already here, or open data)
+  // tool = the Nav entry that has the full controls of the layer
+  const LAYERS = {
+    aircraft: { type: 'live', job: 'adsb', tool: ['adsb', null], icon: 'adsb' },
+    ais: { type: 'live', job: 'ais', tool: ['more', 'ais'], icon: 'more/ais' },
+    sonde: { type: 'live', job: 'sonde', tool: ['more', 'sonde'], icon: 'more/sonde' },
+    aprs: { type: 'live', job: 'aprs', tool: ['aprs', null], icon: 'aprs' },
+    sat: { type: 'pass', job: null, tool: ['sat', 'passes'], icon: 'sat/passes' },
+    airports: { type: 'plain', job: null, tool: null, icon: 'airport' },
+    cells: { type: 'plain', job: null, tool: ['more', 'cells'], icon: 'more/cells' },
+    me: { type: 'plain', job: null, tool: null, icon: 'locate' },
+    rings: { type: 'plain', job: null, tool: null, icon: 'rings' },
+    heat: { type: 'plain', job: null, tool: null, icon: 'heat' },
+  };
+  const LIVE = ['aircraft', 'ais', 'sonde', 'aprs', 'sat'], PLACES = ['airports', 'cells', 'me', 'rings', 'heat'];
+  const SUMMARY = ['aircraft', 'ais', 'sonde', 'aprs', 'sat', 'airports', 'cells'];
+  const idle = (state) => !state || state === 'idle';
+  const spec = (layer) => LAYERS[layer] || null;
+  const layerOfJob = (state) => Object.keys(LAYERS).find((k) => LAYERS[k].job === state) || null;
+
+  // 'idle' | 'live' | 'armed': what the decoder behind a layer is doing. env = {state, satauto, pass, freq}
+  const phase = (layer, env) => {
+    const sp = spec(layer);
+    if (!sp || !env) return 'idle';
+    if (sp.type === 'live') return env.state === sp.job ? 'live' : 'idle';
+    if (sp.type === 'pass') return env.satauto === 'running' ? 'live' : env.satauto === 'armed' ? 'armed' : 'idle';
+    return 'idle';
+  };
+
+  // What starting this layer would stop right now: {job, layer} (layer is null for a job that has no layer, such as listen), or null.
+  // The server runs one job at a time and a new start replaces the old one, so this is the thing to say before it happens.
+  // Arming the pass scheduler stops nothing now (the radio is only taken when the pass starts).
+  const stopWarning = (layer, env) => {
+    const sp = spec(layer);
+    if (!sp || sp.type !== 'live' || !env || idle(env.state) || env.state === sp.job) return null;
+    return { job: env.state, layer: layerOfJob(env.state) };
+  };
+
+  // What the play/stop button of a layer does when pressed:
+  //   {action: 'none'}                   a plain layer has no button
+  //   {action: 'stop'}                   it runs (or the pass is armed): stop it
+  //   {action: 'confirm', warn}          another job runs: say what it stops first, start on the second press
+  //   {action: 'start'}                  nothing is in the way
+  //   {action: 'pick', need: 'pass'|'freq'}  the pass scheduler needs a pass and a frequency from the Satellites tool first
+  const press = (layer, env) => {
+    const sp = spec(layer);
+    if (!sp || sp.type === 'plain') return { action: 'none' };
+    const ph = phase(layer, env);
+    if (ph !== 'idle') return { action: 'stop' };
+    if (sp.type === 'pass') {
+      if (!env || !env.pass) return { action: 'pick', need: 'pass' };
+      if (!env.freq) return { action: 'pick', need: 'freq' };
+      return { action: 'start' };
+    }
+    const warn = stopWarning(layer, env);
+    return warn ? { action: 'confirm', warn } : { action: 'start' };
+  };
+
+  // 'off' (not shown) | 'on' (shown) | 'live' (its decoder runs) | 'armed'
+  const chipState = (layer, env, shown) => {
+    const ph = phase(layer, env);
+    return ph === 'live' ? 'live' : ph === 'armed' ? 'armed' : shown ? 'on' : 'off';
+  };
+
+  // The JSON body that starts a layer's job, from the same fields the tool's own tab uses (read(selector) gives the field's value as a
+  // string, a checkbox as a boolean, or null when the field is not on the page). A field that is missing or not a number is left out,
+  // and the server's default applies.
+  const startBody = (layer, read) => {
+    const num = (sel) => { const v = read ? read(sel) : null; const n = typeof v === 'string' ? parseFloat(v.replace(',', '.')) : typeof v === 'number' ? v : NaN; return Number.isFinite(n) ? n : null; };
+    const body = {};
+    const gain = (sel) => { const g = num(sel); if (g !== null) body.gain = g; };
+    switch (layer) {
+      case 'aircraft':
+        gain('#ad-gain');
+        if (read && read('#ad-modeac') === false) body.no_modeac = true;
+        break;
+      case 'ais':
+        gain('#ai-gain');
+        break;
+      case 'aprs': {
+        const f = num('#ap-freq');
+        if (f !== null && f > 0) body.freq_hz = Math.round(f * 1e6);
+        gain('#ap-gain');
+        break;
+      }
+      case 'sonde': {
+        const mode = read ? read('#sd-mode') : null;
+        if (mode === 'freq') {
+          const f = num('#sd-freq');
+          if (f !== null && f > 0) body.freq_hz = Math.round(f * 1e6);
+        } else if (mode === 'scan') {
+          body.scan = true;
+          const d = num('#sd-dwell');
+          body.dwell_s = d !== null && d > 0 ? d : 3;
+        }
+        gain('#sd-gain');
+        break;
+      }
+      default:
+        break;
+    }
+    return body;
+  };
+
+  // Start / stop the thing behind a layer. deps = {api(path, method, body), read(selector), satArm(), satCancel()} so a test can drive it.
+  const start = (layer, deps) => {
+    const sp = spec(layer);
+    if (!sp || sp.type === 'plain') return Promise.resolve(null);
+    if (sp.type === 'pass') return Promise.resolve(deps.satArm());
+    return deps.api(sp.job, 'POST', startBody(layer, deps.read));
+  };
+  const stop = (layer, deps) => {
+    const sp = spec(layer);
+    if (!sp || sp.type === 'plain') return Promise.resolve(null);
+    if (sp.type === 'pass') return Promise.resolve(deps.satCancel());
+    return deps.api('stop', 'POST');
+  };
+
+  // The page's own state, read from the globals the other tools keep (S.status in app.js, SATAUTO and SAT in satauto.js / sat.js).
+  const env = () => {
+    const st = typeof S !== 'undefined' && S && S.status ? S.status.state : 'idle';
+    const sa = typeof SATAUTO !== 'undefined' && SATAUTO && SATAUTO.st ? SATAUTO.st.state : 'idle';
+    let freq = false;
+    try { freq = typeof satFreq === 'function' && satFreq() > 0; } catch (_) { freq = false; }
+    return { state: st || 'idle', satauto: sa || 'idle', pass: !!MapData.satPass(), freq };
+  };
+
+  const openTool = (layer) => {
+    const sp = spec(layer);
+    if (!sp || !sp.tool || typeof Nav === 'undefined' || !Nav || typeof Nav.open !== 'function') return false;
+    Nav.open(sp.tool[0], sp.tool[1]);
+    return true;
+  };
+
+  // What the info box offers for a kind of object: track (follow it), open (the layer whose tool to open), zoom.
+  const actions = (kind) => {
+    switch (kind) {
+      case 'aircraft': case 'aprs': case 'ais': case 'sonde': case 'sat': return { track: true, open: kind, zoom: false };
+      case 'burst': case 'landing': return { track: false, open: 'sonde', zoom: true };
+      case 'cell': return { track: false, open: 'cells', zoom: true };
+      case 'airport': case 'me': return { track: false, open: null, zoom: true };
+      default: return { track: false, open: null, zoom: false };
+    }
+  };
+
+  // ---- airports ----
+  // Raw records are [icao, iata, name, lat, lon, elevation_ft | null, size]; the list is made once, large airports first.
+  const airports = (raw) => {
+    const out = [];
+    for (const r of Array.isArray(raw) ? raw : []) {
+      if (!Array.isArray(r) || typeof r[0] !== 'string' || !mapNum(r[3]) || !mapNum(r[4]) || Math.abs(r[3]) > 90 || Math.abs(r[4]) > 180) continue;
+      out.push({ icao: r[0], iata: typeof r[1] === 'string' ? r[1] : '', name: typeof r[2] === 'string' ? r[2] : '', lat: r[3], lon: r[4], elev: mapNum(r[5]) ? r[5] : null, large: r[6] === 1 });
+    }
+    return out.sort((a, b) => (b.large - a.large) || (a.icao < b.icao ? -1 : a.icao > b.icao ? 1 : 0));
+  };
+  let airportCache = null;
+  const airportList = () => {
+    if (!airportCache) airportCache = airports(typeof AIRPORTS !== 'undefined' ? AIRPORTS : []);
+    return airportCache;
+  };
+  // The airport nearest to a position: {ap, km, bearing}, or null when the list is empty or the nearest is farther than maxKm (1500).
+  const nearestAirport = (lat, lon, list, maxKm) => {
+    if (!mapNum(lat) || !mapNum(lon) || !list || !list.length) return null;
+    let best = null, bd = Infinity;
+    for (const a of list) {
+      if (Math.abs(a.lat - lat) * 111 > bd) continue; // the north-south gap alone is already longer than the best so far
+      const d = MapMath.distKm(lat, lon, a.lat, a.lon);
+      if (d < bd) { bd = d; best = a; }
+    }
+    if (!best || bd > (maxKm || 1500)) return null;
+    return { ap: best, km: bd, bearing: MapMath.bearing(lat, lon, best.lat, best.lon) };
+  };
+  const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+  const compass = (deg) => (mapNum(deg) ? COMPASS[Math.round((((deg % 360) + 360) % 360) / 45) % 8] : '');
+
+  // ---- cell towers (the contract of GET /api/cells/sites) ----
+  const MAX_SITES = 3000;
+  const cellSites = (j) => {
+    if (!j || !Array.isArray(j.sites)) return null;
+    const sites = [];
+    for (const s of j.sites) {
+      if (sites.length >= MAX_SITES) break;
+      if (!s || !mapHasPos(s)) continue;
+      sites.push({
+        id: String(s.id !== undefined && s.id !== null ? s.id : sites.length), tech: typeof s.tech === 'string' ? s.tech : '', plmn: typeof s.plmn === 'string' ? s.plmn : '',
+        operator: typeof s.operator === 'string' ? s.operator : '', country: typeof s.country === 'string' ? s.country : '', lat: s.lat, lon: s.lon,
+        distKm: mapNum(s.distance_km) ? s.distance_km : null, bearing: mapNum(s.bearing_deg) ? s.bearing_deg : null, level: mapNum(s.level_dbfs) ? s.level_dbfs : null,
+        last: typeof s.last_seen === 'string' ? s.last_seen : '', source: typeof s.source === 'string' ? s.source : '',
+        provider: typeof s.provider === 'string' ? s.provider : '', accuracy: mapNum(s.accuracy_m) && s.accuracy_m > 0 ? s.accuracy_m : null,
+      });
+    }
+    // The licence text of the position database(s) behind the towers (CC BY-SA data must be credited where it is shown): plain text only.
+    const attribution = Array.isArray(j.attribution) ? j.attribution.filter((a) => typeof a === 'string' && a.trim()).slice(0, 4).map((a) => a.trim().slice(0, 400)) : [];
+    return { sites, attribution, home: j.home && mapHasPos(j.home) ? { lat: j.home.lat, lon: j.home.lon } : null };
+  };
+  const OP_COLORS = ['#e6194b', '#3cb44b', '#4aa3ff', '#f58231', '#b36bff', '#2fd3e8', '#f032e6', '#bfef45', '#fabed4', '#3aa89a', '#dcbeff', '#c28a4a'];
+  // The operator of a tower, else its network code (PLMN) when the name is not known, else ''.
+  const operatorKey = (s) => (s && (s.operator || s.plmn)) || '';
+  const normKey = (key) => String(key || '').trim().toLowerCase();
+  const keyHash = (key) => { let h = 2166136261; for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; };
+  // The colour of one operator on its own: the same text always gives the same colour (grey for no name).
+  const operatorColor = (key) => { key = normKey(key); return key ? OP_COLORS[keyHash(key) % OP_COLORS.length] : '#9aa4b5'; };
+  // Colours for the operators of a list of towers: each gets the colour its name hashes to, or the next free one, so that the operators on
+  // the map never share a colour (up to 12 of them). The same set of operators always gets the same colours. Map: lower-case key -> colour.
+  const operatorColors = (sites) => {
+    const keys = [...new Set((sites || []).map((s) => normKey(operatorKey(s))))].filter(Boolean).sort();
+    const out = new Map(), used = new Set();
+    for (const k of keys) {
+      let i = keyHash(k) % OP_COLORS.length;
+      for (let n = 0; n < OP_COLORS.length && used.has(i); n++) i = (i + 1) % OP_COLORS.length;
+      used.add(i);
+      out.set(k, OP_COLORS[i]);
+    }
+    out.set('', '#9aa4b5');
+    return out;
+  };
+  // [{key, name, color, n}] for the legend, most towers first
+  const operators = (sites) => {
+    const colors = operatorColors(sites), m = new Map();
+    for (const s of sites || []) {
+      const k = normKey(operatorKey(s));
+      const e = m.get(k) || { key: k, name: operatorKey(s), color: colors.get(k), n: 0 };
+      e.n++;
+      m.set(k, e);
+    }
+    return [...m.values()].sort((a, b) => b.n - a.n || (a.key < b.key ? -1 : 1));
+  };
+
+  // ---- the one-line summary and small formatting helpers ----
+  // counts: layer -> number or null (null / 0 / negative: nothing to say). Returns [{layer, n}] in a fixed order.
+  const summary = (counts) => SUMMARY.filter((l) => counts && mapNum(counts[l]) && counts[l] > 0).map((l) => ({ layer: l, n: counts[l] }));
+  const fmtCount = (n) => (!mapNum(n) || n < 0 ? '' : n < 1000 ? String(Math.round(n)) : n < 10000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : Math.round(n / 1000) + 'k');
+  // length of a trail [{lat, lon}] in km
+  const trailKm = (tr) => {
+    let km = 0;
+    for (let i = 1; tr && i < tr.length; i++) km += MapMath.distKm(tr[i - 1].lat, tr[i - 1].lon, tr[i].lat, tr[i].lon);
+    return km;
+  };
+  // The selected pass at time `now` (ms): {state: 'soon'|'up'|'done', secs: seconds to the next change (or since it ended), aos, los, peak, dur, from, to}
+  const passInfo = (p, now) => {
+    if (!p) return null;
+    const aos = Date.parse(p.aos), los = Date.parse(p.los);
+    if (!Number.isFinite(aos) || !Number.isFinite(los)) return null;
+    const state = now < aos ? 'soon' : now <= los ? 'up' : 'done';
+    const secs = Math.round(state === 'soon' ? (aos - now) / 1000 : state === 'up' ? (los - now) / 1000 : (now - los) / 1000);
+    return { state, secs, aos, los, peak: mapNum(p.max_el_deg) ? p.max_el_deg : null, dur: mapNum(p.duration_s) ? p.duration_s : null, from: p.aos_dir || '', to: p.los_dir || '' };
+  };
+  // The position to follow for an object of a kind (null when it has none).
+  const followPos = (kind, o) => {
+    if (!o) return null;
+    if (kind === 'sonde') {
+      if (mapHasPos(o)) return { lat: o.lat, lon: o.lon };
+      const tr = o._track || [];
+      return tr.length ? { lat: tr[tr.length - 1].lat, lon: tr[tr.length - 1].lon } : null;
+    }
+    if (kind === 'aircraft' || kind === 'aprs' || kind === 'ais' || kind === 'sat') return mapHasPos(o) ? { lat: o.lat, lon: o.lon } : null;
+    return null;
+  };
+
+  return { LAYERS, LIVE, PLACES, spec, layerOfJob, phase, stopWarning, press, chipState, startBody, start, stop, env, openTool, actions, airports, airportList,
+    nearestAirport, compass, cellSites, operatorKey, operatorColor, operatorColors, operators, summary, fmtCount, trailKm, passInfo, followPos, MAX_SITES };
+})();
+
 const MapData = {
   views: new Set(),
   air: new Map(), trails: new Map(), aprs: new Map(), sonde: new Map(), ais: new Map(),
@@ -385,6 +741,8 @@ const MapData = {
     home: { layers: ['me', 'rings', 'sat'], every: 30000, path: () => 'home', apply: (j) => MapData.setHome(j) },
     satnow: { layers: ['sat'], every: 2000, path: () => MapData.satNowPath(), apply: (j) => MapData.setSatNow(j), skip: () => !MapData.satPass() },
     sattrack: { layers: ['sat'], every: 20000, path: () => MapData.satTrackPath(), apply: (j) => MapData.setSatTrack(j), skip: () => !MapData.satPass() || MapData.sat.trackKey === MapData.satKey() },
+    // the towers the Cells tool placed: only while the endpoint exists (a 404 hides the layer for good), through window.CellSites when it is there
+    cells: { layers: ['cells'], every: 10000, get: (signal) => MapCells.get(signal), apply: (j) => MapCells.apply(j), skip: () => MapCells.state() === 'no' },
   },
 
   setHome(j) {
@@ -457,7 +815,7 @@ const MapData = {
   // ---- polling ----
   shown() { return [...this.views].filter((v) => v.isShown()); },
   needed(name, shown) { return this.defs[name].layers.some((l) => shown.some((v) => v.layers[l])); },
-  abortAll() { for (const s of Object.values(this.src)) if (s.ctl) { try { s.ctl.abort(); } catch (_) { /* ignore */ } s.ctl = null; } },
+  abortAll() { for (const s of Object.values(this.src)) if (s.ctl) { try { s.ctl.abort(); } catch (_) { /* ignore */ } s.ctl = null; } MapCells.abort(); },
 
   // One pass of the poller (the timer calls it twice a second; the tests call it with a clock of their own).
   tick(now) {
@@ -480,7 +838,7 @@ const MapData = {
     s.next = now + d.every;
     this.fetchCount++;
     let p;
-    try { p = mapGet(d.path(), ctl ? ctl.signal : undefined); } catch (_) { p = Promise.reject(new Error('request')); }
+    try { p = d.get ? d.get(ctl ? ctl.signal : undefined) : mapGet(d.path(), ctl ? ctl.signal : undefined); } catch (_) { p = Promise.reject(new Error('request')); }
     p.then((j) => { s.err = 0; d.apply(j); this.version++; })
       .catch((e) => {
         if (e && e.name === 'AbortError') return; // we stopped it ourselves: not an error
@@ -505,6 +863,56 @@ const MapData = {
     if (!this.views.size) { this.abortAll(); clearTimeout(this.timer); this.timer = null; }
   },
   wake() { if (this.views.size) this.tick(Date.now()); }, // the page became visible again: refresh now
+};
+
+// ======================================================================================================================
+// Mobile cell towers from the Cells tool (GET /api/cells/sites, or window.CellSites.fetch() when cells.js offers it). The endpoint may not
+// exist (another build, the browser edition): the first answer decides. A 404 or an answer that is not the contract hides the Cells chip.
+// ======================================================================================================================
+const MapCells = {
+  avail: null, // null = not asked yet, true = the endpoint answered, false = it is not there
+  sites: [], attribution: [], colors: new Map(), at: 0, busy: false, ctl: null, retryAt: 0, listening: false,
+  hook() { return typeof window !== 'undefined' && !!window.CellSites && typeof window.CellSites.fetch === 'function'; },
+  // 'yes' | 'no' | 'unknown'. A page that has the CellSites helper is taken to have the endpoint.
+  state() { return this.avail === true ? 'yes' : this.avail === false ? 'no' : this.hook() ? 'yes' : 'unknown'; },
+  get(signal) {
+    const p = this.hook() ? Promise.resolve().then(() => window.CellSites.fetch()) : mapGet('cells/sites', signal);
+    return p.catch((e) => {
+      if (e && (/HTTP 404/.test(String(e.message)) || e.name === 'SyntaxError') && !this.hook()) this.avail = false; // no such endpoint, or not JSON
+      throw e;
+    });
+  },
+  apply(j) {
+    const r = MapCtl.cellSites(j);
+    if (!r) { if (this.avail === null && !this.hook()) this.avail = false; return; }
+    this.avail = true;
+    this.sites = r.sites;
+    this.attribution = r.attribution;
+    this.colors = MapCtl.operatorColors(r.sites);
+    this.at = Date.now();
+    this.listen();
+  },
+  // The Cells tool tells when its list of towers changed (a lookup finished): ask again at once instead of after 10 s.
+  listen() {
+    if (this.listening || !this.hook() || typeof window.CellSites.onChange !== 'function') return;
+    this.listening = true;
+    window.CellSites.onChange(() => { const src = MapData.src.cells; if (src) src.next = 0; MapData.views.forEach((v) => v.invalidate()); });
+  },
+  // The one question that decides whether the chip exists; asked while a map is on screen, at most once a half minute after a failure.
+  probe(done) {
+    if (this.busy || this.state() !== 'unknown' || Date.now() < this.retryAt) return;
+    this.busy = true;
+    let ctl = null;
+    try { ctl = new AbortController(); } catch (_) { /* ignore */ }
+    const mine = this.ctl = ctl || {};
+    this.get(ctl ? ctl.signal : undefined).then((j) => { if (this.ctl === mine) this.apply(j); })
+      .catch((e) => { if (!e || e.name !== 'AbortError') this.retryAt = Date.now() + 30000; })
+      .then(() => { if (this.ctl === mine) { this.ctl = null; this.busy = false; done(); } });
+  },
+  abort() {
+    if (this.ctl && this.ctl.abort) { try { this.ctl.abort(); } catch (_) { /* ignore */ } }
+    this.ctl = null; this.busy = false;
+  },
 };
 
 // SSE events from the decoders keep the picture current between two polls. The handlers that the tables already have
@@ -542,6 +950,8 @@ function mapHookEvents() {
   mapChain('sonde_clear', () => { MapData.sonde.clear(); redraw(); });
   mapChain('home', (m) => { MapData.setHome({ set: true, lat: m.lat, lon: m.lon }); redraw(); });
   mapChain('heat_clear', () => { MapHeat.reset(); redraw(); });
+  mapChain('satauto', () => MapView.syncBars());
+  SDR.onStatus.push(() => MapView.syncBars());
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') MapData.abortAll(); else MapData.wake();
@@ -650,10 +1060,11 @@ const MapHeat = {
 // ======================================================================================================================
 // The view
 // ======================================================================================================================
-const MAP_COL = { aircraft: '#ffb84a', aprs: '#46d19a', sonde: '#ff6b6b', ais: '#4aa3ff', sat: '#d98cff', me: '#ffffff', ring: '#ffd24a' };
-const MAP_LAYERS = ['aircraft', 'aprs', 'sonde', 'ais', 'sat', 'me', 'rings', 'heat'];
-const MAP_LAYER_KEYS = { aircraft: 'map.layer.aircraft', aprs: 'map.layer.aprs', sonde: 'map.layer.sonde', ais: 'map.layer.ais', sat: 'map.layer.sat', me: 'map.layer.me', rings: 'map.layer.rings', heat: 'map.layer.heat' };
-const MAP_LAYER_DEFAULT = { aircraft: true, aprs: true, sonde: true, ais: true, sat: true, me: true, rings: true, heat: false };
+const MAP_COL = { aircraft: '#ffb84a', aprs: '#46d19a', sonde: '#ff6b6b', ais: '#4aa3ff', sat: '#d98cff', me: '#ffffff', ring: '#ffd24a', airport: '#a9bcd6' };
+const MAP_LAYERS = ['aircraft', 'ais', 'sonde', 'aprs', 'sat', 'airports', 'cells', 'me', 'rings', 'heat'];
+const MAP_LAYER_KEYS = { aircraft: 'map.layer.aircraft', aprs: 'map.layer.aprs', sonde: 'map.layer.sonde', ais: 'map.layer.ais', sat: 'map.layer.sat', airports: 'map.layer.airports', cells: 'map.layer.cells', me: 'map.layer.me', rings: 'map.layer.rings', heat: 'map.layer.heat' };
+const MAP_LAYER_DEFAULT = { aircraft: true, aprs: true, sonde: true, ais: true, sat: true, airports: true, cells: true, me: true, rings: true, heat: false };
+const MAP_AIRPORT_ZOOM = 6; // airports are drawn, with their ICAO code, from this zoom
 const MAP_RINGS_KM = [25, 50, 100, 200];
 const MAP_ZOOM_MIN = 1, MAP_ZOOM_MAX = 18;
 
@@ -662,6 +1073,7 @@ const MapView = {
   count: 0,
   internals: { MapMath, MapData, MapHeat, MapCoast },
   redrawAll() { mapInvalidateAll(); },
+  syncBars() { MapData.views.forEach((v) => { if (v.syncBar) v.syncBar(); }); }, // the status of the job changed: the chips follow
   setOffline(on) {
     this.offline = !!on;
     Store.set('map.offline', this.offline ? '1' : '0');
@@ -671,7 +1083,9 @@ const MapView = {
   },
   // attach(containerEl, {layers, layerBar, heat, persist}) -> the view, or null when the container is not usable.
   //   layers    {aircraft: true, ...}: which layers are on (the others keep their defaults)
-  //   layerBar  an element to put the layer checkboxes in; true (default) = inside the container; false = none
+  //   layerBar  an element to put the layer chip bar in (chips with a live count and a start/stop button); true (default) = inside the
+  //             container, above the map; false = none
+  //   summary   an element for the one-line "what is on the map" (default: under the chips); legend: an element for the cell operator colours
   //   heat      an element to put the history controls (height band, period, legend, export, clear) in; omitted = none
   //   persist   remember the view and the layers between visits (Store)
   attach(container, opts) {
@@ -733,7 +1147,9 @@ function mapCreate(container, opts) {
   attrLink.href = 'https://www.openstreetmap.org/copyright';
   attrLink.target = '_blank'; attrLink.rel = 'noopener noreferrer';
   const attrNe = mapEl('span', 'map-attr-ne', '');
-  attr.appendChild(attrLink); attr.appendChild(attrNe);
+  const attrCells = mapEl('div', 'map-attr-cells', ''); // credit for the tower position database, when it asks for one
+  attrCells.hidden = true;
+  attr.appendChild(attrLink); attr.appendChild(attrNe); attr.appendChild(attrCells);
   const note = mapEl('div', 'map-note', '');
   note.hidden = true;
   note.setAttribute('role', 'status');
@@ -743,14 +1159,21 @@ function mapCreate(container, opts) {
   const infoX = mapEl('button', 'map-info-x', '×');
   infoX.type = 'button'; infoX.title = t('map.close'); infoX.setAttribute('aria-label', t('map.close'));
   const infoBody = mapEl('dl', 'kv map-kv');
-  info.appendChild(infoX); info.appendChild(infoHead); info.appendChild(infoBody);
+  const infoAct = mapEl('div', 'map-act');
+  info.appendChild(infoX); info.appendChild(infoHead); info.appendChild(infoBody); info.appendChild(infoAct);
   [canvas, ctlBox, note, info, attr].forEach((e) => wrap.appendChild(e));
+  // the layer bar sits above the map (inside the container) unless the caller gave another element for it
+  const barOn = opts.layerBar !== false;
+  const barHost = barOn ? (opts.layerBar && opts.layerBar.appendChild ? opts.layerBar : container) : null;
+  const barEl = barOn ? mapEl('div', 'mc-host') : null;
+  if (barEl && barHost === container) container.appendChild(barEl);
   container.appendChild(wrap);
+  if (barEl && barHost !== container) barHost.appendChild(barEl);
 
   // ---- state ----
   const inst = {
     canvas, layers, lat: 46.17, lon: 21.3, zoom: 3, w: 0, h: 0, hits: [], sel: null, dirty: false, raf: 0, dead: false, inView: true,
-    frames: 0, errs: 0, lastErr: '', movedAt: 0,
+    frames: 0, errs: 0, lastErr: '', movedAt: 0, follow: null, airportsInView: -1, heatAt: 0,
   };
   let viewKnown = false;
   if (persist) {
@@ -791,6 +1214,7 @@ function mapCreate(container, opts) {
   function zoomAt(sx, sy, nz) {
     nz = MapMath.clamp(nz, minZoom(), MAP_ZOOM_MAX);
     if (nz === inst.zoom) return;
+    if (inst.follow) { sx = inst.w / 2; sy = inst.h / 2; } // following an object: it stays in the middle
     const g = MapMath.projector(view()).inv(sx, sy); // the position under the pointer stays under it
     inst.zoom = nz;
     const Z = nz;
@@ -801,6 +1225,7 @@ function mapCreate(container, opts) {
   }
   function zoomBy(d) { zoomAt(inst.w / 2, inst.h / 2, Math.round(inst.zoom + d)); }
   function panBy(dx, dy) {
+    if (inst.follow) stopFollow(); // moving the map by hand ends tracking
     const z = inst.zoom;
     const cx = MapMath.lonToX(inst.lon, z) - dx, cy = MapMath.latToY(inst.lat, z) - dy;
     inst.lon = MapMath.wrapLon(MapMath.xToLon(cx, z));
@@ -810,6 +1235,7 @@ function mapCreate(container, opts) {
   function centreOnMe() {
     const h = MapData.home;
     if (!h.set) { showNote(t('map.me.none')); return; }
+    if (inst.follow) stopFollow();
     inst.setView(h.lat, h.lon, Math.max(inst.zoom, 8));
   }
   inst.centreOnMe = centreOnMe;
@@ -823,28 +1249,25 @@ function mapCreate(container, opts) {
     if (txt) setTimeout(() => inst.invalidate(), 6100);
   }
 
-  // ---- layer checkboxes ----
-  const chips = {};
-  const bar = opts.layerBar === false ? null : (opts.layerBar && opts.layerBar.appendChild ? opts.layerBar : container);
-  if (bar) {
-    const row = mapEl('div', 'map-chips');
-    MAP_LAYERS.forEach((name) => {
-      const lab = mapEl('label', 'chk map-chip');
-      const cb = mapEl('input');
-      cb.type = 'checkbox'; cb.checked = !!layers[name];
-      cb.addEventListener('change', () => {
-        layers[name] = cb.checked;
-        if (persist) Store.set('map.layers', JSON.stringify(layers));
-        if (name === 'heat') MapHeat.resKey = '';
-        syncHeatBoxes(); inst.invalidate();
-      });
-      lab.appendChild(cb); lab.appendChild(mapEl('span', '', t(MAP_LAYER_KEYS[name])));
-      row.appendChild(lab);
-      chips[name] = cb;
-    });
-    bar.appendChild(row);
+  // ---- layers: the chip bar (mapctlBar), the switches, tracking ----
+  // user = true when a person pressed a chip: that is remembered (persist); a call from code is not
+  inst.setLayer = (name, on, user) => {
+    layers[name] = !!on;
+    if (user && persist) Store.set('map.layers', JSON.stringify(layers));
+    if (name === 'heat') MapHeat.resKey = '';
+    if (name === 'cells' && on) MapCells.at = 0;
+    syncHeatBoxes();
+    if (barUi) barUi.sync(true);
+    inst.invalidate();
+  };
+  let barUi = null;
+  function stopFollow() {
+    if (!inst.follow) return;
+    inst.follow = null;
+    if (inst.sel) fillInfo(inst.sel);
+    if (barUi) barUi.sync(true);
   }
-  inst.setLayer = (name, on) => { layers[name] = !!on; if (chips[name]) chips[name].checked = !!on; if (name === 'heat') MapHeat.resKey = ''; syncHeatBoxes(); inst.invalidate(); };
+  inst.stopFollow = stopFollow;
 
   // ---- history controls ----
   const heatUi = opts.heat && opts.heat.appendChild ? mapHeatControls(opts.heat, inst) : null;
@@ -852,13 +1275,18 @@ function mapCreate(container, opts) {
   // called by the poller while this map is on screen: the history is fetched once the view has stood still for a moment
   inst.tick = () => {
     if (heatUi) MapHeat.fetchStats(() => heatUi.sync());
-    if (layers.heat && Date.now() - inst.movedAt > 400) MapHeat.fetch(view(), () => { MapView.redrawAll(); if (heatUi) heatUi.sync(); });
+    if (layers.heat && Date.now() - inst.movedAt > 400 && (!inst.follow || Date.now() - inst.heatAt > 5000)) { // following a moving object: the history is asked for at most every 5 s
+      inst.heatAt = Date.now();
+      MapHeat.fetch(view(), () => { MapView.redrawAll(); if (heatUi) heatUi.sync(); });
+    }
+    if (barOn) MapCells.probe(() => { if (barUi) barUi.sync(true); inst.invalidate(); }); // does the Cells endpoint exist? decides whether the Cells chip is shown
   };
   inst.syncControls = () => {
     bOff.setAttribute('aria-pressed', MapView.offline ? 'true' : 'false');
     bOff.classList.toggle('on', MapView.offline);
     bMe.disabled = false;
     if (heatUi) heatUi.sync();
+    if (barUi) barUi.sync(true);
   };
 
   // ---- the canvas size ----
@@ -1000,7 +1428,46 @@ function mapCreate(container, opts) {
     }
   }
 
-  function addHit(kind, x, y, r, obj, key) { inst.hits.push({ kind, x, y, r, obj, key }); }
+  function addHit(kind, x, y, r, obj, key, pri) { inst.hits.push({ kind, x, y, r, obj, key, pri: pri || 0 }); } // pri < 0: loses a tie to an aircraft or a ship
+
+  // an airport marker with its ICAO code; the labels are placed large airports first and skipped where they would overlap
+  function drawAirports(ctx, v, P) {
+    if (v.zoom < MAP_AIRPORT_ZOOM) { inst.airportsInView = -1; return; }
+    const boxes = [];
+    let n = 0, labels = 0;
+    for (const a of MapCtl.airportList()) {
+      const x = P.x(a.lon), y = P.y(a.lat);
+      if (x < -8 || x > v.w + 8 || y < -8 || y > v.h + 8) continue;
+      n++;
+      ctx.beginPath(); ctx.arc(x, y, a.large ? 4 : 3, 0, 2 * Math.PI);
+      ctx.fillStyle = 'rgba(11,14,20,0.8)'; ctx.fill();
+      ctx.lineWidth = 1.6; ctx.strokeStyle = MAP_COL.airport; ctx.stroke();
+      if (a.large) { ctx.beginPath(); ctx.arc(x, y, 1.2, 0, 2 * Math.PI); ctx.fillStyle = MAP_COL.airport; ctx.fill(); }
+      addHit('airport', x, y, 9, a, a.icao, -5);
+      if (labels < 250) {
+        const bx = { x0: x + 6, y0: y - 6, x1: x + 6 + Math.max(24, a.icao.length * 7.5), y1: y + 6 };
+        if (!boxes.some((b) => b.x0 < bx.x1 && b.x1 > bx.x0 && b.y0 < bx.y1 && b.y1 > bx.y0)) { boxes.push(bx); label(ctx, a.icao, x + 6, y, MAP_COL.airport); labels++; }
+      }
+    }
+    inst.airportsInView = n;
+  }
+
+  // cell towers: a small triangle in the colour of the operator
+  function drawCells(ctx, v, P) {
+    if (MapCells.state() !== 'yes') return 0;
+    let n = 0;
+    for (const sc of MapCells.sites) {
+      const x = P.x(sc.lon), y = P.y(sc.lat);
+      if (x < -12 || x > v.w + 12 || y < -12 || y > v.h + 12) continue;
+      n++;
+      const col = MapCells.colors.get(MapCtl.operatorKey(sc).trim().toLowerCase()) || '#9aa4b5';
+      ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 5, y + 4); ctx.lineTo(x - 5, y + 4); ctx.closePath();
+      ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(0,0,0,0.85)'; ctx.stroke();
+      if (v.zoom >= 11) label(ctx, MapCtl.operatorKey(sc) || sc.tech, x + 8, y, col);
+      addHit('cell', x, y, 11, sc, sc.id, -2);
+    }
+    return n;
+  }
 
   function drawObjects(ctx, v, P) {
     const z = v.zoom, onScreen = (x, y) => x > -20 && x < v.w + 20 && y > -20 && y < v.h + 20;
@@ -1017,7 +1484,11 @@ function mapCreate(container, opts) {
       }
     }
     if (layers.aircraft) {
-      for (const [id, tr] of MapData.trails) if (MapData.air.has(id)) poly(ctx, tr, P, MAP_COL.aircraft, 2, null, 0.55);
+      for (const [id, tr] of MapData.trails) {
+        if (!MapData.air.has(id)) continue;
+        const mine = inst.sel && inst.sel.kind === 'aircraft' && inst.sel.key === id; // the selected aircraft: its path stands out
+        poly(ctx, tr, P, MAP_COL.aircraft, mine ? 3.2 : 2, null, mine ? 1 : 0.55);
+      }
     }
     if (layers.ais) {
       for (const vsl of MapData.ais.values()) {
@@ -1122,12 +1593,42 @@ function mapCreate(container, opts) {
     label(ctx, txt, x, y - 12, '#fff');
   }
 
+  // the object behind a selection (the poller replaces the objects, so it is looked up again each time)
+  function selObj(kind, key) {
+    switch (kind) {
+      case 'aircraft': return MapData.air.get(key);
+      case 'aprs': return MapData.aprs.get(key);
+      case 'ais': return MapData.ais.get(key);
+      case 'sonde': return MapData.sonde.get(key);
+      case 'sat': return MapData.satPass() && MapData.sat.now && String(MapData.sat.now.norad) === key ? MapData.sat.now : null;
+      default: return null;
+    }
+  }
+  // tracking: the map centre goes to the object before each drawing; a drag, the arrow keys or closing the box end it
+  function applyFollow() {
+    if (!inst.follow) return;
+    const p = MapCtl.followPos(inst.follow.kind, selObj(inst.follow.kind, inst.follow.key));
+    if (!p) return;
+    inst.lat = MapMath.clampLat(p.lat); inst.lon = MapMath.wrapLon(p.lon);
+  }
+  function drawSelection(ctx) {
+    if (!inst.sel) return;
+    const h = inst.hits.find((q) => q.kind === inst.sel.kind && q.key === inst.sel.key);
+    if (!h) return;
+    ctx.save();
+    ctx.setLineDash([4, 3]);
+    ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(0,0,0,0.7)'; ctx.beginPath(); ctx.arc(h.x, h.y, Math.max(12, h.r), 0, 2 * Math.PI); ctx.stroke();
+    ctx.lineWidth = 1.6; ctx.strokeStyle = '#ffffff'; ctx.beginPath(); ctx.arc(h.x, h.y, Math.max(12, h.r), 0, 2 * Math.PI); ctx.stroke();
+    ctx.restore();
+  }
+
   function draw() {
     if (inst.dead) return;
     try {
       const ctx = fit();
       if (!ctx) return;
       inst.frames++;
+      applyFollow();
       const v = view(), P = MapMath.projector(v);
       const col = { bg: mapCss('--canvas-bg', '#0b0e14'), grid: 'rgba(120,150,190,0.22)', dim: 'rgba(170,185,210,0.8)', coast: '#e8d27a', border: 'rgba(255,150,90,0.7)' };
       inst.hits = [];
@@ -1138,10 +1639,15 @@ function mapCreate(container, opts) {
       if (layers.heat) drawHeat(ctx, v, P);
       const home = MapData.home;
       if (layers.rings && home.set) drawRings(ctx, v, P, home);
-      const n = drawObjects(ctx, v, P);
+      if (layers.airports) drawAirports(ctx, v, P); else inst.airportsInView = -1;
+      let n = layers.cells ? drawCells(ctx, v, P) : 0;
+      n += drawObjects(ctx, v, P);
       if (layers.me && home.set) drawMe(ctx, P, home);
+      drawSelection(ctx);
       drawScale(ctx, v);
       attrNe.textContent = useTiles ? '' : ' · ' + t('map.attr.ne');
+      const credit = layers.cells && MapCells.state() === 'yes' ? MapCells.attribution.join(' ') : '';
+      if (attrCells.textContent !== credit) { attrCells.textContent = credit; attrCells.hidden = !credit; }
       const msg = MapView.offline ? t('map.tiles.off') : !useTiles ? t('map.tiles.down') : '';
       const empty = n === 0 && !(layers.heat && MapHeat.res && MapHeat.res.cells && MapHeat.res.cells.length);
       if (Date.now() >= noteUntil) {
@@ -1149,6 +1655,7 @@ function mapCreate(container, opts) {
         note.textContent = txt; note.hidden = !txt;
       }
       refreshInfo();
+      if (barUi) barUi.sync(false);
     } catch (e) {
       inst.errs++;
       if (String(e && e.message) !== inst.lastErr) { inst.lastErr = String(e && e.message); console.error('map draw:', e); }
@@ -1165,25 +1672,86 @@ function mapCreate(container, opts) {
     const h = MapData.home;
     return h.set && mapHasPos(o) ? Units.dist(MapMath.distKm(h.lat, h.lon, o.lat, o.lon)) : null;
   }
+  const mkAct = (icon, onClick) => {
+    const b = mapEl('button', 'map-act-btn');
+    b.type = 'button';
+    const ic = mapctlIcon(icon);
+    if (ic) b.appendChild(ic);
+    const lab = mapEl('span', 'map-act-t', '');
+    b.appendChild(lab);
+    b.addEventListener('click', onClick);
+    infoAct.appendChild(b);
+    return { b, lab };
+  };
+  const actTrack = mkAct('locate', () => { if (inst.sel) toggleFollow(); });
+  const actOpen = mkAct('open', () => { if (inst.sel) MapCtl.openTool(MapCtl.actions(inst.sel.kind).open); });
+  const actZoom = mkAct('plus', () => { if (inst.sel && inst.sel.obj) zoomToSel(); });
+  function selPos(sel) {
+    const o = sel.obj;
+    if (sel.kind === 'burst') return o._burst;
+    if (sel.kind === 'landing') return o._landing;
+    if (sel.kind === 'me') return MapData.home.set ? MapData.home : null;
+    return mapHasPos(o) ? o : null;
+  }
+  function zoomToSel() {
+    const p = selPos(inst.sel);
+    if (!p || !mapHasPos(p)) return;
+    stopFollow();
+    inst.setView(p.lat, p.lon, Math.max(inst.zoom, 11));
+  }
+  function toggleFollow() {
+    const sel = inst.sel;
+    if (!sel || !MapCtl.actions(sel.kind).track) return;
+    if (inst.follow) { stopFollow(); return; }
+    inst.follow = { kind: sel.kind, key: sel.key };
+    viewKnown = true;
+    fillInfo(sel);
+    if (barUi) barUi.sync(true);
+    inst.invalidate();
+  }
+  function fillActions(sel) {
+    const a = MapCtl.actions(sel.kind);
+    const following = !!inst.follow && inst.follow.kind === sel.kind && inst.follow.key === sel.key;
+    actTrack.b.hidden = !a.track;
+    actTrack.lab.textContent = t(following ? 'map.act.untrack' : 'map.act.track');
+    actTrack.b.setAttribute('aria-pressed', following ? 'true' : 'false');
+    actTrack.b.classList.toggle('on', following);
+    const canOpen = !!a.open && !!MapCtl.spec(a.open).tool;
+    actOpen.b.hidden = !canOpen;
+    actOpen.lab.textContent = t('map.act.open');
+    actZoom.b.hidden = !a.zoom || !selPos(sel);
+    actZoom.lab.textContent = t('map.act.zoom');
+    infoAct.hidden = actTrack.b.hidden && actOpen.b.hidden && actZoom.b.hidden;
+  }
   function fillInfo(sel) {
     const o = sel.obj;
     infoBody.textContent = '';
     const row = (k, v) => { if (v !== undefined && v !== null && v !== '') kvRow(t(k), String(v)); };
     const pos = (x) => (mapHasPos(x) ? mapPos(x.lat, x.lon) : null);
+    const nearest = (p) => { // the airport nearest to a position, with distance and direction
+      if (!mapHasPos(p)) return;
+      const r = MapCtl.nearestAirport(p.lat, p.lon, MapCtl.airportList());
+      if (r) row('map.f.airport', t('map.airport.near', r.ap.icao, r.ap.name, Units.dist(r.km), MapCtl.compass(r.bearing)));
+    };
     switch (sel.kind) {
-      case 'aircraft':
+      case 'aircraft': {
         infoHead.textContent = t('map.i.aircraft', o.callsign || o.icao);
         row('map.f.callsign', o.callsign); row('map.f.origin', [o.airline || o.reg, o.country].filter(Boolean).join(' · '));
         row('map.f.pos', pos(o)); row('map.f.alt', mapNum(o.alt_ft) ? Units.alt(o.alt_ft) : null);
         row('map.f.speed', mapNum(o.speed_kt) ? Units.speed(o.speed_kt) : null); row('map.f.course', mapNum(o.heading) ? Math.round(o.heading) + '°' : null);
         row('map.f.vrate', mapNum(o.vrate_fpm) ? Units.vrate(o.vrate_fpm) : null); row('map.f.squawk', o.squawk); row('map.f.emerg', o.emergency);
+        const tr = MapData.trails.get(o.icao);
+        row('map.f.trail', tr && tr.length > 1 ? t('map.trail', tr.length, Units.dist(MapCtl.trailKm(tr))) : null);
+        nearest(o);
         row('map.f.range', fromHome(o)); row('map.f.last', mapAgo(o.last));
         break;
+      }
       case 'aprs':
         infoHead.textContent = t('map.i.aprs', o.call);
         row('map.f.pos', pos(o)); row('map.f.type', o.type); row('map.f.alt', mapNum(o.alt_m) ? Units.altM(o.alt_m) : null);
         row('map.f.speed', mapNum(o.speed_kmh) ? Units.speedKmh(o.speed_kmh) : null); row('map.f.course', mapNum(o.course) ? o.course + '°' : null);
         row('map.f.path', Array.isArray(o.path) ? o.path.join(', ') : null); row('map.f.comment', o.comment || o.info);
+        nearest(o);
         row('map.f.range', fromHome(o)); row('map.f.last', mapAgo(o.last));
         break;
       case 'sonde': case 'burst': case 'landing': {
@@ -1191,14 +1759,16 @@ function mapCreate(container, opts) {
         infoHead.textContent = t(title, o.serial);
         if (sel.kind === 'burst' && o._burst) {
           row('map.f.pos', mapPos(o._burst.lat, o._burst.lon)); row('map.f.max', Units.altM(o._burst.alt)); row('map.f.basis', t('map.burst.basis'));
+          nearest(o._burst);
         } else if (sel.kind === 'landing' && o._landing) {
           row('map.f.pos', mapPos(o._landing.lat, o._landing.lon)); row('map.f.in', Math.round(o._landing.seconds / 60) + ' min'); row('map.f.basis', t('map.landing.basis'));
+          nearest(o._landing);
         } else {
           row('map.f.pos', pos(o)); row('map.f.alt', mapNum(o.alt_m) ? Units.altM(o.alt_m) : null);
           const sk = 'map.sonde.state.' + o.state; row('map.f.state', o.state && t(sk) !== sk ? t(sk) : null);
           row('map.f.vrate', mapNum(o.climb_ms) ? Units.vrate(o.climb_ms / 0.00508) : null); row('map.f.speed', mapNum(o.speed_ms) ? Units.speedKmh(o.speed_ms * 3.6) : null);
           row('map.f.max', mapNum(o.max_alt_m) && o.max_alt_m > 0 ? Units.altM(o.max_alt_m) : null); row('map.f.freq', mapNum(o.freq_hz) ? (o.freq_hz / 1e6).toFixed(3) + ' MHz' : null);
-          row('map.f.batt', mapNum(o.batt_v) ? o.batt_v.toFixed(1) + ' V' : null); row('map.f.range', fromHome(o)); row('map.f.last', mapAgo(o.last));
+          row('map.f.batt', mapNum(o.batt_v) ? o.batt_v.toFixed(1) + ' V' : null); nearest(o); row('map.f.range', fromHome(o)); row('map.f.last', mapAgo(o.last));
         }
         break;
       }
@@ -1209,16 +1779,40 @@ function mapCreate(container, opts) {
         row('map.f.course', mapNum(o.cog) ? Math.round(o.cog) + '°' : null); row('map.f.dest', o.destination); row('map.f.state', o.nav_status_text);
         row('map.f.range', fromHome(o)); row('map.f.last', mapAgo(o.last));
         break;
-      case 'sat':
+      case 'sat': {
         infoHead.textContent = t('map.i.sat', o.name);
+        const pi = MapCtl.passInfo(MapData.satPass(), Date.now()); // the pass chosen on the Satellites tab
+        if (pi) {
+          const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          row('map.f.pass', pi.state === 'soon' ? t('map.pass.soon', mapctlDur(pi.secs)) : pi.state === 'up' ? t('map.pass.up', mapctlDur(pi.secs)) : t('map.pass.done', mapctlDur(pi.secs)));
+          row('map.f.rises', clock(pi.aos)); row('map.f.sets', clock(pi.los)); row('map.f.peak', pi.peak !== null ? Math.round(pi.peak) + '°' : null);
+          row('map.f.dir', pi.from && pi.to ? t('map.pass.dir', pi.from, pi.to) : null);
+        }
         row('map.f.pos', pos(o)); row('map.f.alt', mapNum(o.altKm) ? Units.altM(o.altKm * 1000) : null); row('map.f.el', mapNum(o.el) ? Math.round(o.el) + '°' : null);
         break;
+      }
+      case 'airport':
+        infoHead.textContent = t('map.i.airport', o.icao);
+        row('map.f.name', o.name); row('map.f.iata', o.iata); row('map.f.size', t(o.large ? 'map.airport.large' : 'map.airport.medium'));
+        row('map.f.elev', mapNum(o.elev) ? Units.alt(o.elev) : null); row('map.f.pos', pos(o)); row('map.f.range', fromHome(o)); row('map.f.source', t('map.airport.src'));
+        break;
+      case 'cell': {
+        infoHead.textContent = t('map.i.cell', MapCtl.operatorKey(o) || o.id);
+        row('map.f.operator', o.operator || t('map.cell.unknown')); row('map.f.plmn', o.plmn); row('map.f.tech', o.tech.toUpperCase()); row('map.f.country', o.country);
+        row('map.f.range', o.distKm !== null ? Units.dist(o.distKm) : fromHome(o));
+        row('map.f.bearing', o.bearing !== null ? Math.round(o.bearing) + '° ' + MapCtl.compass(o.bearing) : null);
+        row('map.f.level', o.level !== null ? o.level.toFixed(0) + ' dBFS' : null); row('map.f.pos', pos(o)); nearest(o);
+        row('map.f.last', mapAgo(o.last)); row('map.f.source', o.source === 'lookup' ? t('map.cell.src') : o.source);
+        row('map.f.provider', o.provider); row('map.f.accuracy', o.accuracy !== null ? '± ' + Units.dist(o.accuracy / 1000) : null);
+        break;
+      }
       case 'me':
-        infoHead.textContent = t('map.i.me'); row('map.f.pos', pos(o));
+        infoHead.textContent = t('map.i.me'); row('map.f.pos', pos(o)); nearest(o);
         break;
       default:
         break;
     }
+    fillActions(sel);
   }
   function refreshInfo() {
     if (!inst.sel) return;
@@ -1228,15 +1822,26 @@ function mapCreate(container, opts) {
     fillInfo(inst.sel);
   }
   function openInfo(h) {
+    if (inst.follow && !(inst.follow.kind === h.kind && inst.follow.key === h.key)) inst.follow = null; // another object: tracking ends
     inst.sel = { kind: h.kind, key: h.key, obj: h.obj };
     fillInfo(inst.sel);
     info.hidden = false;
+    inst.invalidate(); // the ring around it
   }
-  function closeInfo() { inst.sel = null; info.hidden = true; }
+  function closeInfo() {
+    inst.follow = null; inst.sel = null; info.hidden = true;
+    if (barUi) barUi.sync(true);
+    inst.invalidate();
+  }
   infoX.addEventListener('click', closeInfo);
   inst.hitAt = (x, y) => {
     let best = null, bd = Infinity;
-    for (const h of inst.hits) { const d = Math.hypot(h.x - x, h.y - y); if (d <= h.r + 6 && d < bd) { best = h; bd = d; } }
+    for (const h of inst.hits) {
+      const d = Math.hypot(h.x - x, h.y - y);
+      if (d > h.r + 6) continue;
+      const score = d - (h.pri || 0) * 0.5; // an airport or a tower (pri < 0) is up to 2.5 px farther away: an aircraft above an airport wins
+      if (score < bd) { best = h; bd = score; }
+    }
     return best;
   };
   inst.click = (x, y) => { const h = inst.hitAt(x, y); if (h) openInfo(h); else closeInfo(); };
@@ -1301,11 +1906,26 @@ function mapCreate(container, opts) {
       case 'ArrowUp': panBy(0, inst.h * big); break;
       case 'ArrowDown': panBy(0, -inst.h * big); break;
       case 'Home': centreOnMe(); break;
-      case 'Escape': closeInfo(); break;
+      case 'Escape': if (barUi && barUi.cancelConfirm()) break; closeInfo(); break;
       default: used = false;
     }
     if (used) e.preventDefault();
   });
+
+  // ---- live counts for the chips and the summary ----
+  inst.counts = () => {
+    const pos = (m) => { let n = 0; for (const o of m.values()) if (mapHasPos(o)) n++; return n; };
+    const on = (l, f) => (layers[l] ? f() : null);
+    return {
+      aircraft: on('aircraft', () => pos(MapData.air)), ais: on('ais', () => pos(MapData.ais)), aprs: on('aprs', () => pos(MapData.aprs)),
+      sonde: on('sonde', () => { let n = 0; for (const o of MapData.sonde.values()) if (mapHasPos(o) || (o._track && o._track.length)) n++; return n; }),
+      sat: on('sat', () => (MapData.satPass() && MapData.sat.now ? 1 : 0)),
+      airports: on('airports', () => inst.airportsInView), cells: on('cells', () => (MapCells.state() === 'yes' ? MapCells.sites.length : null)),
+    };
+  };
+  inst.syncBar = () => { if (barUi) barUi.sync(false); };
+  inst.showNote = showNote;
+  if (barEl) barUi = mapctlBar(inst, barEl, opts);
 
   // ---- size, visibility, life cycle ----
   let ro = null, io = null;
@@ -1323,6 +1943,8 @@ function mapCreate(container, opts) {
     window.removeEventListener('resize', onResize);
     MapData.remove(inst);
     tiles.clear();
+    if (barUi) barUi.destroy();
+    if (barEl && barEl.parentNode) barEl.parentNode.removeChild(barEl);
     if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
   };
   inst.closeInfo = closeInfo;
@@ -1459,10 +2081,253 @@ function mapHeatControls(host, inst) {
 }
 
 // ======================================================================================================================
+// The layer bar: one chip per layer with its icon, name, live count and (for a layer that has a decoder) a start/stop button.
+//   * the chip itself shows or hides the layer on the map;
+//   * the round button starts the decoder behind the layer, or stops it. The dongle runs one job at a time and a start replaces the job
+//     that runs, so when something else is running the first press only asks ("Stops Ships") and the second press starts;
+//   * a pulsing dot marks the layer whose decoder runs now; the satellite layer has an "armed" dot while a pass is waiting.
+// Layers without a decoder (airports, cells, me, rings, history) are plain switches.
+// ======================================================================================================================
+// Icon shapes of this file (24x24, stroked); the tools' icons come from icons.js (Icons.svg). Built with createElementNS, never from markup text.
+const MAPCTL_SHAPES = {
+  airport: [['path', { d: 'M9 21l2-18h2l2 18' }], ['path', { d: 'M12 6v2M12 11v2M12 16v2' }]],
+  rings: [['circle', { cx: 12, cy: 12, r: 2 }], ['circle', { cx: 12, cy: 12, r: 5.5 }], ['circle', { cx: 12, cy: 12, r: 9 }]],
+  heat: [['path', { d: 'M12 3c1 3.2 5 5.2 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2.3 1.3 1 2.2 2 2.2 0-3.2-1-5.2 1-8z' }]],
+  open: [['path', { d: 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5' }]],
+  warn: [['path', { d: 'M12 4l9 16H3z' }], ['path', { d: 'M12 10v4M12 17h.01' }]],
+};
+
+function mapctlIcon(name) {
+  try {
+    if (typeof document === 'undefined' || typeof document.createElementNS !== 'function') return null;
+    const own = MAPCTL_SHAPES[name];
+    if (!own) return typeof Icons !== 'undefined' && Icons && Icons.has(name) ? Icons.svg(name) : null;
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+    for (const [tag, at] of own) {
+      const e = document.createElementNS(NS, tag);
+      for (const k of Object.keys(at)) e.setAttribute(k, String(at[k]));
+      svg.appendChild(e);
+    }
+    return svg;
+  } catch (_) { return null; }
+}
+
+// "45 s", "12 min", "1 h 5 min"
+function mapctlDur(sec) {
+  const s = Math.max(0, Math.round(sec));
+  if (s < 90) return t('map.dur.s', s);
+  const m = Math.round(s / 60);
+  return m < 90 ? t('map.dur.m', m) : t('map.dur.h', Math.floor(m / 60), m % 60);
+}
+
+// what the buttons call: the page's own api() and the fields of the tools' tabs
+function mapctlDeps() {
+  return {
+    api: (path, method, body) => api(path, method, body),
+    read: (sel) => { const el = $(sel); return !el ? null : el.type === 'checkbox' ? !!el.checked : el.value; },
+    satArm: () => (typeof satAutoArm === 'function' ? satAutoArm() : Promise.reject(new Error('pass scheduler'))),
+    satCancel: () => (typeof satAutoCancel === 'function' ? satAutoCancel() : api('sat/auto/cancel', 'POST')),
+  };
+}
+
+// The name of the job that a start would stop, for the "Stops ..." chip: the layer's name when there is one, else the state's own wording.
+function mapctlJobName(warn) {
+  if (warn.layer) return t('map.chip.' + warn.layer);
+  const k = 'state.' + warn.job, v = t(k);
+  return v === k ? warn.job : v.replace(/[….]+$/, '');
+}
+
+function mapctlBar(inst, host, opts) {
+  const names = MapCtl.LIVE.concat(MapCtl.PLACES);
+  const root = mapEl('div', 'mc-bar');
+  root.setAttribute('role', 'group'); root.setAttribute('aria-label', t('map.ctl.group'));
+  const liveRow = mapEl('div', 'mc-live'), placeRow = mapEl('div', 'mc-places');
+  const confirm = mapEl('div', 'mc-confirm');
+  confirm.hidden = true;
+  const sumHost = opts.summary && opts.summary.appendChild ? opts.summary : root;
+  const legendHost = opts.legend && opts.legend.appendChild ? opts.legend : null;
+  const sum = mapEl('div', 'mc-sum');
+  const legend = legendHost ? mapEl('div', 'mc-legend') : null;
+  const busy = {};
+  let pending = null, pendTimer = null, last = '', destroyed = false;
+
+  const icon = (name, cls) => { const w = mapEl('span', cls); const ic = mapctlIcon(name); if (ic) w.appendChild(ic); return w; };
+  const chips = {};
+  for (const name of names) {
+    const sp = MapCtl.spec(name), isLive = sp.type !== 'plain';
+    const box = mapEl(isLive ? 'div' : 'button', isLive ? 'mc' : 'mc mc-pl');
+    box.dataset.layer = name; box.dataset.state = 'off'; box.dataset.kind = sp.type;
+    const main = isLive ? mapEl('button', 'mc-main') : box;
+    main.type = 'button'; main.dataset.icoSeen = '1'; // icoSeen: the page's automatic button icons (visual.js) leave these alone
+    const ico = icon(sp.icon, 'chip-ico');
+    const nm = mapEl('span', 'mc-name', t('map.chip.' + name)), n = mapEl('span', 'mc-n', '');
+    main.appendChild(ico); main.appendChild(nm); main.appendChild(n);
+    main.addEventListener('click', () => { inst.setLayer(name, !inst.layers[name], true); });
+    const c = { name, box, main, n, nm, go: null, isLive };
+    if (isLive) {
+      const go = mapEl('button', 'mc-go');
+      go.type = 'button'; go.dataset.icoSeen = '1';
+      go.appendChild(icon('play', 'mc-i-play')); go.appendChild(icon('stop', 'mc-i-stop'));
+      go.addEventListener('click', () => press(name));
+      box.appendChild(main); box.appendChild(go);
+      c.go = go;
+    }
+    (isLive ? liveRow : placeRow).appendChild(box);
+    chips[name] = c;
+  }
+
+  // the "Stops X" confirmation
+  const cWarn = icon('warn', 'mc-warn'), cWhy = mapEl('span', 'mc-why', '');
+  const cYes = mapEl('button', 'mc-yes', ''), cNo = mapEl('button', 'mc-no', '');
+  cYes.type = cNo.type = 'button'; cYes.dataset.icoSeen = cNo.dataset.icoSeen = '1';
+  confirm.setAttribute('role', 'group');
+  [cWarn, cWhy, cYes, cNo].forEach((e) => confirm.appendChild(e));
+  cYes.addEventListener('click', () => { const l = pending && pending.layer; clearPending(); if (l) doStart(l); });
+  cNo.addEventListener('click', () => { clearPending(); sync(true); });
+
+  root.appendChild(liveRow); root.appendChild(confirm); root.appendChild(placeRow);
+  sumHost.appendChild(sum);
+  if (legendHost) legendHost.appendChild(legend);
+  host.appendChild(root);
+
+  function clearPending() { pending = null; clearTimeout(pendTimer); pendTimer = null; }
+  function fail(name, e) {
+    const msg = t('map.ctl.err', t('map.chip.' + name), e && e.message ? e.message : '');
+    if (inst.showNote) inst.showNote(msg);
+    if (typeof showBanner === 'function') showBanner(msg);
+  }
+  async function doStart(name) {
+    if (busy[name]) return;
+    busy[name] = 'start';
+    inst.setLayer(name, true, true); // a layer that is started is shown
+    try { await MapCtl.start(name, mapctlDeps()); } catch (e) { fail(name, e); }
+    busy[name] = null;
+    sync(true);
+  }
+  async function doStop(name) {
+    if (busy[name]) return;
+    busy[name] = 'stop'; sync(true);
+    try { await MapCtl.stop(name, mapctlDeps()); } catch (e) { fail(name, e); }
+    busy[name] = null;
+    sync(true);
+  }
+  function press(name) {
+    if (Object.values(busy).some(Boolean)) return;
+    const plan = MapCtl.press(name, MapCtl.env());
+    if (plan.action === 'stop') { clearPending(); doStop(name); } else if (plan.action === 'start') { clearPending(); doStart(name); } else if (plan.action === 'confirm') {
+      pending = { layer: name, job: plan.warn.job };
+      clearTimeout(pendTimer);
+      pendTimer = setTimeout(() => { if (!destroyed) { clearPending(); sync(true); } }, 8000); // an unanswered question goes away by itself
+      sync(true);
+      try { if (cYes.focus) cYes.focus(); } catch (_) { /* ignore */ }
+    } else if (plan.action === 'pick') {
+      const msg = t(plan.need === 'pass' ? 'map.ctl.pick.pass' : 'map.ctl.pick.freq');
+      if (typeof showBanner === 'function') showBanner(msg); else if (inst.showNote) inst.showNote(msg);
+      MapCtl.openTool(name); // the pass planner is where a pass and a frequency are chosen
+    }
+  }
+
+  let opCache = { key: '', list: [] };
+  function model() {
+    const env = MapCtl.env(), counts = inst.counts();
+    const m = { chips: {}, confirm: null, sum: [], legend: [], zoomHint: false };
+    for (const name of names) {
+      const shown = !!inst.layers[name];
+      const plan = MapCtl.press(name, env);
+      const cm = { shown, state: MapCtl.chipState(name, env, shown), n: counts[name] === undefined || counts[name] === null ? '' : MapCtl.fmtCount(counts[name]), hidden: false, act: plan.action, busy: busy[name] || '', warn: '' };
+      if (name === 'cells') cm.hidden = MapCells.state() !== 'yes'; // no Cells endpoint: no chip
+      if (name === 'airports' && shown && counts.airports === -1) cm.n = '';
+      if (plan.action === 'confirm') cm.warn = mapctlJobName(plan.warn);
+      m.chips[name] = cm;
+    }
+    if (pending) {
+      const plan = MapCtl.press(pending.layer, env);
+      if (plan.action === 'confirm') m.confirm = { layer: pending.layer, what: mapctlJobName(plan.warn) };
+      else clearPending(); // what was in the way has ended (or the layer started by itself): nothing to ask
+    }
+    m.sum = MapCtl.summary(counts);
+    m.zoomHint = !!inst.layers.airports && inst.zoom < MAP_AIRPORT_ZOOM;
+    if (legend && inst.layers.cells && MapCells.state() === 'yes' && MapCells.sites.length) {
+      const key = MapCells.at + ':' + MapCells.sites.length;
+      if (opCache.key !== key) opCache = { key, list: MapCtl.operators(MapCells.sites) };
+      m.legend = opCache.list.slice(0, 6).map((o) => [o.name, o.color, o.n]); m.legendMore = Math.max(0, opCache.list.length - 6);
+    }
+    return m;
+  }
+
+  function render(m) {
+    for (const name of names) {
+      const c = chips[name], cm = m.chips[name];
+      c.box.hidden = cm.hidden;
+      if (cm.hidden) continue;
+      c.box.dataset.state = cm.state;
+      c.box.dataset.busy = cm.busy;
+      c.main.setAttribute('aria-pressed', cm.shown ? 'true' : 'false');
+      const full = t('map.layer.' + name);
+      c.main.title = t(cm.shown ? 'map.ctl.hide' : 'map.ctl.show', full) + (name === 'airports' && cm.shown && m.zoomHint ? ' - ' + t('map.ctl.zoomin') : '');
+      c.main.setAttribute('aria-label', t(cm.shown ? 'map.ctl.hide' : 'map.ctl.show', full) + (cm.n ? ', ' + cm.n : ''));
+      c.n.textContent = cm.n;
+      if (c.go) {
+        const stopping = cm.act === 'stop';
+        c.go.dataset.act = stopping ? 'stop' : 'start';
+        c.go.dataset.warn = cm.warn ? '1' : '';
+        c.go.disabled = !!cm.busy;
+        const sat = name === 'sat';
+        const label = stopping ? t(sat ? 'map.ctl.cancel' : 'map.ctl.stop', t('map.chip.' + name)) : t(sat ? 'map.ctl.arm' : 'map.ctl.start', t('map.chip.' + name)) + (cm.warn ? ' (' + t('map.ctl.stops', cm.warn) + ')' : '');
+        c.go.title = label; c.go.setAttribute('aria-label', label);
+      }
+    }
+    confirm.hidden = !m.confirm;
+    if (m.confirm) {
+      cWhy.textContent = t('map.ctl.stops', m.confirm.what);
+      confirm.setAttribute('aria-label', t('map.ctl.stops', m.confirm.what));
+      cYes.textContent = t('map.ctl.go', t('map.chip.' + m.confirm.layer));
+      cNo.textContent = t('map.ctl.keep');
+    }
+    sum.textContent = m.sum.length ? m.sum.map((e) => t('map.sum.' + e.layer + (e.n === 1 ? '.1' : ''), e.n)).join(' · ') : t('map.sum.none');
+    sum.dataset.empty = m.sum.length ? '' : '1';
+    if (legend) {
+      legend.textContent = '';
+      legend.hidden = !m.legend.length;
+      if (m.legend.length) {
+        legend.appendChild(mapEl('div', 'mc-legend-h', t('map.legend.h')));
+        for (const [name, color, n] of m.legend) {
+          const r = mapEl('div', 'mc-op');
+          const dot = mapEl('span', 'mc-dot'); dot.style.background = color;
+          r.appendChild(dot); r.appendChild(mapEl('span', 'mc-op-n', name || t('map.cell.unknown'))); r.appendChild(mapEl('span', 'mc-op-c', String(n)));
+          legend.appendChild(r);
+        }
+        if (m.legendMore) legend.appendChild(mapEl('div', 'mc-op-more', t('map.legend.n', m.legendMore)));
+      }
+    }
+  }
+
+  function sync(force) {
+    if (destroyed) return;
+    const m = model(), sig = JSON.stringify(m);
+    if (!force && sig === last) return;
+    last = sig;
+    render(m);
+  }
+  sync(true);
+  return {
+    sync,
+    cancelConfirm() { if (!pending) return false; clearPending(); sync(true); return true; },
+    destroy() {
+      destroyed = true; clearPending();
+      if (sum.parentNode) sum.parentNode.removeChild(sum);
+      if (legend && legend.parentNode) legend.parentNode.removeChild(legend);
+    },
+    state: () => ({ busy, pending }),
+  };
+}
+
+// ======================================================================================================================
 // The Map sub-tab in More: a layer card (left on wide screens), the map, and the history card.
 // ======================================================================================================================
 ExtUI.sub('more', 'map', 'more.map', '');
-const mapCardLayers = ExtUI.card({ tab: 'more', sub: 'map', side: 'aside', id: 'map-layers', title: 'map.layers.h', html: '<div id="map-chips"></div><div class="hint" data-i18n="map.privacy"></div>' });
+const mapCardLayers = ExtUI.card({ tab: 'more', sub: 'map', side: 'aside', id: 'map-layers', title: 'map.layers.h', html: '<div id="map-chips"></div><div id="map-legend"></div><div class="hint" data-i18n="map.privacy"></div>' });
 const mapCardMap = ExtUI.card({ tab: 'more', sub: 'map', side: 'main', id: 'map-card', title: 'map.h', html: '<div id="map-box" class="map-box"></div>' });
 const mapCardHeat = ExtUI.card({ tab: 'more', sub: 'map', side: 'main', id: 'map-history', title: 'map.heat.h', html: '<div id="map-heatbox"></div>' });
 
@@ -1475,9 +2340,10 @@ SDR.onInit.push(() => {
     const pick = (card, sel) => (card && card.querySelector ? card.querySelector(sel) : null);
     const box = pick(mapCardMap, '#map-box');
     if (box) {
-      MapView.tab = MapView.attach(box, { layerBar: pick(mapCardLayers, '#map-chips') || true, heat: pick(mapCardHeat, '#map-heatbox') || undefined, persist: true });
+      // the chips sit above the map; the card at the side keeps the one-line summary, the cell operator colours and the privacy note
+      MapView.tab = MapView.attach(box, { layerBar: true, summary: pick(mapCardLayers, '#map-chips') || undefined, legend: pick(mapCardLayers, '#map-legend') || undefined, heat: pick(mapCardHeat, '#map-heatbox') || undefined, persist: true });
     }
   } catch (e) { console.error(e); } // a failure here must not stop the other features from starting
 });
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { MapMath, MapData, MapHeat, MapCoast, MapView, mapTileCache };
+if (typeof module !== 'undefined' && module.exports) module.exports = { MapMath, MapData, MapHeat, MapCoast, MapView, MapCtl, MapCells, mapTileCache };

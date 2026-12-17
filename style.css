@@ -411,9 +411,9 @@ button.map-danger:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* ---------- colour and icons: groups, Home tiles, side bar, tool head, folded help (nav.js, icons.js, visual.js) ---------- */
 :root {
-  --g-listen: #3b82f6; --g-air: #f59e0b; --g-space: #8b5cf6; --g-track: #10b981; --g-sensors: #ef6a5b; --g-tools: #06b6d4; --g-files: #8a97ab; --g-other: #8a97ab;
+  --g-now: #ec4899; --g-listen: #3b82f6; --g-air: #f59e0b; --g-space: #8b5cf6; --g-track: #10b981; --g-sensors: #ef6a5b; --g-tools: #06b6d4; --g-files: #8a97ab; --g-other: #8a97ab;
 }
-[data-g="listen"] { --g: var(--g-listen); } [data-g="air"] { --g: var(--g-air); } [data-g="space"] { --g: var(--g-space); }
+[data-g="now"] { --g: var(--g-now); } [data-g="listen"] { --g: var(--g-listen); } [data-g="air"] { --g: var(--g-air); } [data-g="space"] { --g: var(--g-space); }
 [data-g="track"] { --g: var(--g-track); } [data-g="sensors"] { --g: var(--g-sensors); } [data-g="tools"] { --g: var(--g-tools); }
 [data-g="files"] { --g: var(--g-files); } [data-g="other"] { --g: var(--g-other); }
 .nav-home { --g: var(--accent); }
@@ -437,7 +437,7 @@ body.home-on .layout > aside, body.home-on .layout > main, body.home-on .toolhea
 .home-gh { margin: 0 0 10px; display: flex; align-items: center; gap: 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--g); }
 @supports (color: color-mix(in srgb, red 10%, blue)) { .home-gh, .nav-g { color: color-mix(in srgb, var(--g) 72%, var(--text)); } }
 .home-gh::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 10px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 10px; }
 .tile { position: relative; display: flex; flex-direction: row; align-items: center; gap: 12px; min-width: 0; min-height: 68px; padding: 10px 12px; text-align: left;
   background: var(--panel); border: 1px solid var(--line); border-radius: 14px; color: var(--text); }
 .tile:hover:not(:disabled) { border-color: var(--g); }
@@ -492,7 +492,9 @@ button[data-ico]::before { content: ""; flex: none; width: 1.15em; height: 1.15e
 .sidenav { display: none; }
 .toolhead { display: none; }
 @media (min-width: 960px) {
-  .layout { grid-template-columns: 208px 284px minmax(0, 1fr); row-gap: 0; }
+  /* rows: the tool head, then the cards. The second row is the flexible one: the side bar spans both rows and is taller than a short tool,
+     and with two auto rows the extra height was split between them (a blank band under the tool head). */
+  .layout { grid-template-columns: 208px 284px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); row-gap: 0; }
   .layout > .sidenav { display: block; grid-column: 1; grid-row: 1 / span 2; position: sticky; top: 70px; max-height: calc(100vh - 86px); max-height: calc(100dvh - 86px);
     overflow-y: auto; overscroll-behavior: contain; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
   .layout > .toolhead { display: flex; align-items: center; gap: 14px; grid-column: 2 / -1; grid-row: 1; min-width: 0; margin: 0 0 16px; padding: 2px; }
@@ -561,3 +563,34 @@ button[data-ico]::before { content: ""; flex: none; width: 1.15em; height: 1.15e
 /* on Home no tab is the current one */
 body.home-on .tabbar button[aria-selected=true] { color: var(--dim); }
 body.home-on .tabbar button[aria-selected=true]::before { display: none; }
+
+/* a small label on a tool's tile or side bar entry (Nav.setBadge) */
+.badge { flex: none; margin-left: auto; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 1.4; white-space: nowrap; background: var(--panel-2); color: var(--dim); border: 1px solid var(--line); }
+.badge[data-kind="ok"] { background: color-mix(in srgb, var(--ok) 16%, var(--panel)); color: var(--ok); border-color: var(--ok-line); }
+.badge[data-kind="info"] { background: var(--sel); color: var(--accent); border-color: transparent; }
+.tile .badge { position: absolute; top: 8px; right: 8px; margin: 0; }
+.tile.busy .badge { right: 26px; }
+body.nav-rail .nav-i .badge { display: none; }
+
+/* the one-line purpose of a tool: under the name on the tile and on the tool head */
+.ent-box { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tile .ent-box .ent-txt { flex: none; }
+.ent-p { font-size: 12px; line-height: 1.3; color: var(--dim); font-weight: 400; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+@media (max-width: 959px) { .ent-p { font-size: 11px; line-height: 1.25; } .tile { align-items: flex-start; } .tile .chip-ico { margin-top: 2px; } }
+.th-purpose { margin-top: 3px; font-size: 14px; line-height: 1.35; color: var(--dim); overflow-wrap: anywhere; }
+.th-purpose:empty { display: none; }
+
+/* Learn box: "what it is" open, the rest behind a button */
+.learn-box:not(.more) .learn-more { display: none; }
+.learn-more-btn { margin-top: 8px; min-height: 30px; padding: 0 12px; border-radius: 999px; background: none; color: var(--accent); border: 1px solid var(--line); font-size: 12px; font-weight: 600; }
+.learn-box.more .learn-more-btn { color: var(--dim); }
+/* in the side bar a badge is a dot (the entry's name needs the room); its text is the tooltip. Blue = heard, hollow = quiet. */
+.sidenav .badge { flex: none; width: 9px; height: 9px; min-width: 0; padding: 0; margin-left: 6px; font-size: 0; line-height: 0; overflow: hidden; border-radius: 50%; border: 2px solid var(--accent); background: var(--accent); }
+.sidenav .badge[data-kind="quiet"] { background: transparent; border-color: var(--dim); }
+
+/* phones: the sub-tab selector of More and Satellites is ONE row you swipe (17 sub-tabs in a wrapped grid took the whole first screen; Home is the index) */
+@media (max-width: 959px) {
+  .seg { display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .seg::-webkit-scrollbar { display: none; }
+  .seg button { flex: 0 0 auto; min-width: 64px; padding: 9px 14px; white-space: nowrap; scroll-snap-align: center; }
+}

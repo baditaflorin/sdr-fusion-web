@@ -18,6 +18,7 @@ addStrings({
   'nav.home.q': 'What do you want to do?',
   'nav.explain': 'Explain',
   'nav.explain.title': 'Show or hide the explanations on this page',
+  'nav.g.now': 'Now and next',
   'nav.g.listen': 'Listen and explore',
   'nav.g.air': 'Aircraft',
   'nav.g.space': 'Space',
@@ -26,6 +27,8 @@ addStrings({
   'nav.g.tools': 'Measure',
   'nav.g.files': 'Files',
   'nav.g.other': 'Other',
+  'nav.i.more.around': 'Around me',
+  'nav.i.more.almanac': 'Almanac',
   'nav.i.sweep': 'Spectrum sweep',
   'nav.i.listen': 'Listen',
   'nav.i.rds': 'FM radio (RDS)',
@@ -54,11 +57,45 @@ addStrings({
   'nav.i.files': 'Files',
 });
 
+// One line per tool: what it is FOR, in plain words (shown under the name on the tool head and on the Home tiles). At most about 45
+// characters, so that a tile shows it in two lines. nav-coverage.test.js fails when a tool has none. nav.p.<id with the slash as a dot>.
+addStrings({
+  'nav.p.more.around': 'Scan once: what can I receive here?',
+  'nav.p.more.almanac': 'When to listen: passes, showers, events',
+  'nav.p.sat.passes': 'Which satellites fly over, and when',
+  'nav.p.sweep': 'See which frequencies are busy',
+  'nav.p.listen': 'Tune a frequency and hear it',
+  'nav.p.rds': 'FM stations with names and song titles',
+  'nav.p.more.sstv': 'Pictures sent as radio sound',
+  'nav.p.adsb': 'Planes overhead, live',
+  'nav.p.more.vdl2': 'Text messages between planes and airlines',
+  'nav.p.more.nav': 'Airport beacons and radar pulses',
+  'nav.p.sat.apt': 'Weather photos from NOAA satellites',
+  'nav.p.sat.lrpt': 'Weather photos from Meteor satellites',
+  'nav.p.sat.data': 'Satellite beacons and telemetry',
+  'nav.p.sat.burst': 'Orbcomm and Iridium data bursts',
+  'nav.p.more.astro': 'Hydrogen line, Sun noise, GPS satellites',
+  'nav.p.more.map': 'Everything heard, on one map',
+  'nav.p.aprs': 'Ham radio positions and messages',
+  'nav.p.more.ais': 'Ships near you, on the water',
+  'nav.p.more.sonde': 'Balloons launched near you: height, position',
+  'nav.p.tpms': 'Tyre pressure sensors of passing cars',
+  'nav.p.more.iot': 'Home sensors on 868 MHz: weather, meters',
+  'nav.p.more.unk': 'Signals nobody has named yet',
+  'nav.p.more.band': 'Watch a band all day for new transmitters',
+  'nav.p.more.cells': 'Mobile networks heard here, and how strong',
+  'nav.p.more.powerlog': 'Is this channel on air? Graphs it over time',
+  'nav.p.more.retro': 'Went by too fast? Save the last minutes',
+  'nav.p.more.calib': 'Correct the dongle\u2019s frequency error',
+  'nav.p.files': 'Recordings and pictures you saved',
+});
+
 // The key's last part names the colour (--g-listen, --g-air ... in style.css).
 const NAV_GROUPS = [
+  { key: 'nav.g.now', items: ['more/around', 'more/almanac', 'sat/passes'] },
   { key: 'nav.g.listen', items: ['sweep', 'listen', 'rds', 'more/sstv'] },
   { key: 'nav.g.air', items: ['adsb', 'more/vdl2', 'more/nav'] },
-  { key: 'nav.g.space', items: ['sat/passes', 'sat/apt', 'sat/lrpt', 'sat/data', 'sat/burst', 'more/astro'] },
+  { key: 'nav.g.space', items: ['sat/apt', 'sat/lrpt', 'sat/data', 'sat/burst', 'more/astro'] },
   { key: 'nav.g.track', items: ['more/map', 'aprs', 'more/ais', 'more/sonde'] },
   { key: 'nav.g.sensors', items: ['tpms', 'more/iot', 'more/unk'] },
   { key: 'nav.g.tools', items: ['more/band', 'more/cells', 'more/powerlog', 'more/retro', 'more/calib'] },
@@ -71,6 +108,49 @@ const NAV_CONTAINERS = ['more', 'sat'];
 const Nav = {
   el: null, head: null, home: null, groups: [],
   view: 'home', // 'home' or 'tool'
+  homeParts: [], // functions that make the blocks above the tiles on Home (see addHomePart)
+  badges: {},    // tool id -> {text, kind}: a small label on its tile and side bar entry (see setBadge)
+
+  // A feature file adds a block to Home (the Today strip, the Around-me button ...):
+  //   Nav.addHomePart((home) => element | null)
+  // Called when Home is built (and again each time it is rebuilt, e.g. when a decoder is added later); the element goes in after the
+  // question, in the order the parts were added. Call it from the top level of a script that loads after nav.js.
+  addHomePart(fn) {
+    this.homeParts.push(fn);
+    if (this.home) this.mountParts();
+  },
+  mountParts() {
+    if (!this.home) return;
+    this.home.querySelectorAll('[data-home-part]').forEach((e) => e.remove());
+    let at = this.home.querySelector('.home-q');
+    for (const fn of this.homeParts) {
+      let el = null;
+      try { el = fn(this.home); } catch (e) { console.error('home part', e); }
+      if (!el) continue;
+      el.dataset.homePart = '1';
+      at.after(el); at = el;
+    }
+  },
+
+  // A small label on a tool's tile and side bar entry: Nav.setBadge('adsb', '11 heard', 'ok'); kind is 'ok' (green), 'quiet' (grey) or
+  // 'info' (blue). Nav.setBadge('adsb', null) removes it. Badges survive a rebuild.
+  setBadge(id, text, kind) {
+    if (text == null || text === '') delete this.badges[id]; else this.badges[id] = { text: String(text), kind: kind || 'info' };
+    this.paintBadges();
+  },
+  paintBadges() {
+    for (const root of [this.el, this.home]) {
+      if (!root) continue;
+      root.querySelectorAll('.nav-i[data-tab], .tile[data-tab]').forEach((b) => {
+        const id = b.dataset.tab + (b.dataset.sub ? '/' + b.dataset.sub : '');
+        let badge = b.querySelector(':scope > .badge');
+        const v = this.badges[id];
+        if (!v) { if (badge) badge.remove(); return; }
+        if (!badge) { badge = document.createElement('span'); badge.className = 'badge'; b.appendChild(badge); }
+        badge.textContent = v.text; badge.title = v.text; badge.dataset.kind = v.kind;
+      });
+    }
+  },
 
   // sub-tabs of a container tab: More keeps its own list, the others are in ExtUI
   subsOf(tab) { return tab === 'more' ? More.subs : (ExtUI.segs[tab] ? ExtUI.segs[tab].subs : []); },
@@ -85,6 +165,11 @@ const Nav = {
     return it.sub ? document.querySelector('#' + it.tab + '-seg [data-sub-btn="' + it.sub + '"]') : document.querySelector('[data-tab-btn="' + it.tab + '"]');
   },
   labelKey(it) { return 'nav.i.' + it.tab + (it.sub ? '.' + it.sub : ''); },
+  // the one-line purpose of a tool ('' when it has none: a decoder added later through the SDK)
+  purpose(it) {
+    const k = 'nav.p.' + it.id.replace(/\//g, '.');
+    return T[k] ? t(k) : '';
+  },
   label(it) {
     const k = this.labelKey(it);
     if (T[k]) return t(k);
@@ -132,9 +217,15 @@ const Nav = {
     const src = this.source(it);
     b.dataset.job = src ? (src.dataset.job || '') : '';
     const chip = this.mk('span', 'chip-ico'); chip.appendChild(Icons.svg(it.id));
-    const label = this.label(it);
-    b.title = label;
-    b.append(chip, this.mk('span', 'ent-txt', label));
+    const label = this.label(it), why = this.purpose(it);
+    b.title = why ? label + ' \u2014 ' + why : label;
+    if (cls === 'tile') {
+      // the tile has room for the purpose under the name
+      const box = this.mk('span', 'ent-box');
+      box.append(this.mk('span', 'ent-txt', label));
+      if (why) box.append(this.mk('span', 'ent-p', why));
+      b.append(chip, box);
+    } else b.append(chip, this.mk('span', 'ent-txt', label));
     return b;
   },
 
@@ -160,7 +251,7 @@ const Nav = {
     // tool head: icon, name, group, and the Explain switch
     const head = this.mk('div', 'toolhead'); head.id = 'toolhead';
     const txt = this.mk('div', 'th-txt');
-    txt.append(this.mk('div', 'th-name'), this.mk('div', 'th-group'));
+    txt.append(this.mk('div', 'th-name'), this.mk('div', 'th-purpose'), this.mk('div', 'th-group'));
     const ex = this.mk('button', 'th-explain'); ex.type = 'button'; ex.title = t('nav.explain.title'); ex.setAttribute('aria-pressed', 'false');
     ex.append(Icons.svg('question'), this.mk('span', null, t('nav.explain')));
     ex.addEventListener('click', () => this.explain(!document.body.classList.contains('explain-on')));
@@ -182,6 +273,8 @@ const Nav = {
 
     layout.prepend(home); layout.prepend(head); layout.prepend(el);
     this.el = el; this.head = head; this.home = home;
+    this.mountParts();
+    this.paintBadges();
     this.explain(Store.get('explain') === '1', true);
   },
 
@@ -243,8 +336,14 @@ const Nav = {
     if (cur) {
       this.head.querySelector('.chip-ico').replaceChildren(Icons.svg(cur.id));
       this.head.querySelector('.th-name').textContent = this.label(cur);
+      this.head.querySelector('.th-purpose').textContent = this.purpose(cur);
       this.head.querySelector('.th-group').textContent = g ? t(g.key) : '';
     }
+    // on a phone the sub-tab selector is one swipeable row: bring the chosen sub-tab into view
+    document.querySelectorAll('.seg').forEach((seg) => {
+      const on = seg.querySelector('[aria-selected=true]');
+      if (on && seg.scrollWidth > seg.clientWidth) seg.scrollLeft = Math.max(0, on.offsetLeft - (seg.clientWidth - on.offsetWidth) / 2);
+    });
     if (typeof Fold !== 'undefined') Fold.scan();
     this.fit();
   },

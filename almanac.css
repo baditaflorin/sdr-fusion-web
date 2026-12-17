@@ -1,0 +1,92 @@
+/* almanac.css: styles of one feature, so that features never edit the shared style.css at the same time. Used by web/almanac.js (More > Almanac).
+   Every grid and flex child has min-width: 0 and long text wraps anywhere, so nothing is wider than its card at 380, 800 or 1280 px. */
+
+.alm-seg { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px; margin-bottom: 10px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 9px; }
+.alm-ico { width: 18px; height: 18px; flex: none; color: var(--accent); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* "use my location" */
+.alm-loc { display: grid; gap: 8px; justify-items: start; margin: 10px 0; padding: 10px 12px; border: 1px solid var(--warn-line); border-radius: 9px; min-width: 0; }
+.alm-loc[hidden] { display: none; }
+
+/* the strip of big numbers: Sun, Moon, meteor hours */
+.alm-sky { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.alm-tile.wide { grid-column: 1 / -1; } /* the Moon and the meteor hours have longer texts: a row of their own on a phone */
+.alm-sky:empty { display: none; }
+.alm-tile { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-2); }
+.alm-tile .alm-ico { width: 30px; height: 30px; }
+.alm-tx { display: flex; flex-direction: column; min-width: 0; }
+.alm-big { font-size: 22px; line-height: 1.15; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.alm-lab { font-size: 12px; overflow-wrap: anywhere; }
+.alm-sub { font-size: 11px; color: var(--dim); overflow-wrap: anywhere; }
+
+/* one-line notes: Sporadic-E season, space weather, old orbit data */
+.alm-notes:empty { display: none; }
+.alm-notelist, .alm-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.alm-notelist { margin-bottom: 8px; }
+.alm-note { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-2); }
+.alm-note .alm-ico { width: 22px; height: 22px; }
+.alm-note.sw-quiet { border-color: var(--ok-line); }
+.alm-note.sw-quiet .alm-ico { color: var(--ok); }
+.alm-note.sw-active, .alm-note.warn { border-color: var(--warn-line); }
+.alm-note.sw-active .alm-ico, .alm-note.warn .alm-ico { color: var(--accent-2); }
+.alm-note.sw-storm { border-color: var(--bad-line); }
+.alm-note.sw-storm .alm-ico { color: var(--bad); }
+.alm-notetx { min-width: 0; }
+
+/* days and events */
+.alm-dayh { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; margin: 14px 0 6px; }
+.alm-day { margin: 0; font-size: 13px; font-weight: 700; text-transform: none; letter-spacing: 0; color: var(--text); overflow-wrap: anywhere; min-width: 0; }
+.alm-daysun { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; min-width: 0; }
+.alm-daysun .alm-ico { width: 15px; height: 15px; }
+.alm-daysun .alm-ico + span { margin-right: 6px; }
+.alm-empty { padding: 8px 2px; font-size: 13px; color: var(--dim); overflow-wrap: anywhere; }
+
+.alm-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; }
+.alm-row.hl { border-color: var(--accent-2); box-shadow: inset 3px 0 0 var(--accent-2); }
+.alm-row.now { border-color: var(--ok); box-shadow: inset 3px 0 0 var(--ok); }
+.alm-when { display: flex; flex-direction: column; min-width: 56px; }
+.alm-time { font-size: 18px; line-height: 1.15; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.alm-rel { font-size: 11px; color: var(--dim); overflow-wrap: anywhere; }
+.alm-main { min-width: 0; }
+.alm-l1 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.alm-name { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.alm-l2 { margin-top: 2px; font-size: 12px; color: var(--dim); overflow-wrap: anywhere; }
+.alm-tag { padding: 0 7px; border: 1px solid var(--line); border-radius: 99px; font-size: 11px; line-height: 1.6; color: var(--dim); white-space: nowrap; }
+.alm-q { letter-spacing: 1px; color: var(--ok); border-color: var(--ok-line); }
+.alm-q.q2 { color: var(--accent-2); border-color: var(--warn-line); }
+.alm-peak { color: var(--accent-2); border-color: var(--warn-line); }
+
+.alm-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; }
+.alm-go { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.alm-go .alm-ico, .alm-bell .alm-ico { width: 16px; height: 16px; color: currentColor; }
+.alm-go-l { overflow-wrap: anywhere; text-align: left; }
+.alm-bell.on { background: var(--sel); border-color: var(--accent); color: var(--accent); }
+
+/* the ISS slow-scan TV link card */
+.alm-sstv { margin-top: 14px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 9px; min-width: 0; }
+.alm-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.alm-ext { overflow-wrap: anywhere; }
+.alm-tz { margin-top: 10px; font-size: 11px; color: var(--dim); }
+
+/* the space weather card */
+.alm-swbody { display: grid; gap: 6px; margin-top: 10px; min-width: 0; }
+.alm-swbody button { justify-self: start; }
+.alm-swhead { display: flex; align-items: center; gap: 8px; }
+.alm-swhead .alm-ico { width: 28px; height: 28px; }
+.alm-swhead.sw-quiet .alm-ico { color: var(--ok); }
+.alm-swhead.sw-active .alm-ico { color: var(--accent-2); }
+.alm-swhead.sw-storm .alm-ico { color: var(--bad); }
+
+@media (min-width: 760px) {
+  .alm-sky { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .alm-tile.wide { grid-column: auto; }
+}
+
+/* narrow screens: the buttons go under the text, so the text keeps the width */
+@media (max-width: 600px) {
+  .alm-row { grid-template-columns: auto minmax(0, 1fr); }
+  .alm-row .alm-act { grid-column: 1 / -1; justify-content: flex-start; }
+  .alm-note { grid-template-columns: 22px minmax(0, 1fr); }
+  .alm-note .alm-act { grid-column: 1 / -1; justify-content: flex-start; }
+  .alm-big { font-size: 20px; }
+}

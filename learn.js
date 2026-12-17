@@ -420,7 +420,7 @@ const LEARN_CARDS = {
   'map.layers.h': ['map', 'This card: which things to draw on the map. Turn a layer off to see the others better.'],
   'map.heat.h': ['map', 'This card: the flight-path history. Every decoded aircraft position is counted in cells of about 1 km, once per aircraft and minute; brighter means more aircraft, so you see your own flight corridors. Filter by height and period.'],
   'cells.h': 'cells',
-  'cells.view.h': ['cells', 'This card: the cells found. One row per GSM carrier (channel, BSIC, country and network code, location area, cell number, level) and per LTE cell (physical cell id, frame timing, bandwidth estimate), and the sweep progress. Identities only.'],
+  'cells.view.h': ['cells', 'This card: every cell heard, one line each (operator, 2G or 4G, signal bars, distance when known). The full technical tables (channel, BSIC, location area, cell number, LTE timing) are folded under Details. Identities only.'],
   'calib.h': 'calib',
   'calib.out.h': ['calib', 'This card: the result. The sample-clock and tuner-clock errors in ppm with their reliability, whether the two clocks agree, what Apply would set, and one row per FM station or GSM base station measured.'],
   'retro.h': 'retro',
@@ -519,14 +519,25 @@ const Learn = {
   fill(box, e) {
     const add = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; n.textContent = txt; box.appendChild(n); return n; };
     if (e.here) add('p', 'learn-here', t(e.here));
+    // only "what it is" is open; the other three sections and the note are behind a More button (a wall of text tires)
     const dl = document.createElement('dl');
-    Learn.fields.forEach((f) => {
+    Learn.fields.forEach((f, i) => {
       const dt = document.createElement('dt'); dt.textContent = t('learn.h.' + f);
       const dd = document.createElement('dd'); dd.textContent = t('learn.' + e.topic + '.' + f);
+      if (i > 0) { dt.className = 'learn-more'; dd.className = 'learn-more'; }
       dl.appendChild(dt); dl.appendChild(dd);
     });
     box.appendChild(dl);
-    add('p', 'learn-note', t('learn.note'));
+    const note = add('p', 'learn-note learn-more', t('learn.note'));
+    const more = add('button', 'learn-more-btn', t('learn.more'));
+    more.type = 'button'; more.setAttribute('aria-expanded', 'false');
+    more.addEventListener('click', () => {
+      const on = !box.classList.contains('more');
+      if (on) box.classList.add('more'); else box.classList.remove('more');
+      more.setAttribute('aria-expanded', on ? 'true' : 'false');
+      more.textContent = t(on ? 'learn.less' : 'learn.more');
+    });
+    void note;
     box.dataset.built = '1';
   },
   detach(card) {
@@ -580,6 +591,8 @@ addStrings({
   'learn.toggle.title': 'Learning mode: show an explanation on every card',
   'learn.btn': 'About this card: {0}',
   'learn.region': 'Explanation: {0}',
+  'learn.more': 'More: band, tips, what to expect',
+  'learn.less': 'Less',
   'learn.h.what': 'What it is',
   'learn.h.mod': 'Band, modulation, rate',
   'learn.h.tips': 'How to improve reception',
