@@ -17,6 +17,17 @@
   const origFetch = window.fetch.bind(window);
   let usbDev = null;
   let bar, btn, msg;
+  let lastState = 'idle';   // job state from the last status event
+  let lastUsb = null;       // the last USB failure the engine described: { kind, at }
+  let failShown = false;    // the bar shows "the job stopped" (cleared when the next job starts)
+
+  // The engine (Go) asks for the wording of a USB failure here, so that all text lives in strings.js.
+  // kind: transfer | stall | timeout | gone | busy | other
+  window.sdrUsbText = (kind, detail) => {
+    lastUsb = { kind, at: Date.now() };
+    const key = 'web.usb.' + (kind === 'stall' ? 'transfer' : kind), txt = t(key, detail);
+    return txt === key ? t('web.usb.other', detail) : txt; // t() returns the key for an unknown one
+  };
 
   // ---- load the engine ----
   const ready = (async () => {
@@ -75,7 +86,10 @@
     }
     addEventListener(n, f) { (this.l[n] = this.l[n] || []).push(f); }
     close() { this.ctl.abort(); }
-    emit(n, data) { (this.l[n] || []).forEach((f) => f({ data })); }
+    emit(n, data) {
+      if (n === 'status') watchStatus(data);
+      (this.l[n] || []).forEach((f) => f({ data }));
+    }
     async pump(path) {
       try {
         const r = await window.fetch(path, { signal: this.ctl.signal });
@@ -121,6 +135,8 @@
     await dev.open();
     if (dev.configuration === null) await dev.selectConfiguration(1);
     await dev.claimInterface(0);
+    // a halted endpoint left by an earlier page or program would fail the first read
+    try { await dev.clearHalt('in', 1); } catch (e) { console.warn('[sdr] clearHalt after claim:', e.message); }
     usbDev = dev;
     await ready;
     window.sdrGo.connect(dev);
@@ -130,12 +146,31 @@
     window.fetch('/api/probe', { method: 'POST' }).catch(() => {}); // refresh the dongle chip and status
   }
 
-  async function detach() {
-    if (window.sdrGo) window.sdrGo.disconnect();
+  // keep: text to leave in the bar (why we disconnected) instead of the intro
+  async function detach(keep) {
+    if (window.sdrGo) window.sdrGo.disconnect(); // stops the job and waits until it has released the dongle
     if (usbDev) { try { await usbDev.close(); } catch (_) {} usbDev = null; }
     btn.textContent = t('web.connect');
     btn.onclick = connect;
-    say(t('web.intro'));
+    if (typeof keep === 'string') { failShown = true; say(keep, 'bad'); } else say(t('web.intro'));
+  }
+
+  // Status events from the engine. A job that ended because the dongle failed must not look like a quiet
+  // stop: the bar says so, and the connection is released so that "press Connect" works. The next job
+  // that starts puts the normal "Connected" text back (the banner clears itself: the engine drops the
+  // error when a job starts or the dongle is connected again).
+  function watchStatus(raw) {
+    let st;
+    try { st = JSON.parse(raw); } catch (_) { return; }
+    const was = lastState;
+    lastState = st.state;
+    if (st.state !== 'idle' && failShown && usbDev) { failShown = false; say(t('web.connected', usbDev.productName || 'RTL-SDR'), 'ok'); }
+    if (was === 'idle' || st.state !== 'idle' || !st.error || !lastUsb || Date.now() - lastUsb.at > 10000) return;
+    const kind = lastUsb.kind;
+    lastUsb = null;
+    console.warn('[sdr] the job stopped because of a USB failure (' + kind + '): ' + st.error);
+    if (usbDev && (kind === 'transfer' || kind === 'stall' || kind === 'timeout' || kind === 'busy')) detach(st.error);
+    else { failShown = true; say(st.error, 'bad'); }
   }
 
   async function connect() {
@@ -166,7 +201,7 @@
       .catch((e) => { btn.disabled = true; say(t('web.loadfail', e.message), 'bad'); });
 
     navigator.usb.addEventListener('disconnect', (e) => {
-      if (usbDev && e.device === usbDev) { usbDev = null; window.sdrGo.disconnect(); btn.textContent = t('web.connect'); btn.onclick = connect; say(t('web.lost'), 'bad'); }
+      if (usbDev && e.device === usbDev) { usbDev = null; window.sdrGo.disconnect(); btn.textContent = t('web.connect'); btn.onclick = connect; say(t('web.lost'), 'bad'); failShown = true; }
     });
     // A device the user already allowed on this site reconnects without a dialog (still needs this page to be opened by a click on Connect the first time).
   });

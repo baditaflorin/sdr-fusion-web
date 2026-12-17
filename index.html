@@ -22,6 +22,11 @@
   <div class="hdr-row">
     <h1>SDR <span class="sub" data-i18n="title.sub"></span></h1>
     <div class="hdr-right">
+      <select id="units-sel" class="units-sel" data-i18n-title="units.title" aria-label="Units">
+        <option value="both" data-i18n="units.both"></option>
+        <option value="metric" data-i18n="units.metric"></option>
+        <option value="aviation" data-i18n="units.aviation"></option>
+      </select>
       <span id="dongle" class="chip" data-i18n-title="chip.dongle.title"></span>
       <span id="state" class="chip st-idle"></span>
       <button id="btn-stop-all" class="stopall" type="button" hidden data-i18n="stop.all" data-i18n-title="stop.all.title"></button>
@@ -195,6 +200,11 @@
         <button id="btn-tpms-clear" data-i18n="tpms.clear"></button>
       </div>
       <div class="hint" data-i18n="tpms.help"></div>
+    </section>
+
+    <!-- Satellites tab: its sub-tabs and cards are added by sat.js, apt.js, lrpt.js, satdata.js and lband.js through ExtUI. -->
+    <section class="card seg-card" data-tab="sat">
+      <div class="seg" id="sat-seg" role="tablist" data-i18n-aria="sat.label"></div>
     </section>
 
     <!-- "More" tab: four decoders. On a phone the segmented selector shows one decoder's two cards at a time (data-sub); from 720 px up everything is shown and the selector is hidden. -->
@@ -707,6 +717,9 @@
   <button type="button" data-tab-btn="tpms" data-job="tpms">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3.5v5.3M12 15.2v5.3M3.5 12h5.3M15.2 12h5.3"/></svg><span data-i18n="tab.tpms"></span>
   </button>
+  <button type="button" data-tab-btn="sat" data-job="">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 14.5l-3 3M14.5 9.5l3-3M8 8l8 8"/><rect x="3.2" y="3.2" width="6" height="6" rx="1" transform="rotate(45 6.2 6.2)"/><rect x="14.8" y="14.8" width="6" height="6" rx="1" transform="rotate(45 17.8 17.8)"/><path d="M4 20a8 8 0 0 0 4-1.5M20 4a8 8 0 0 0-4 1.5"/></svg><span data-i18n="tab.sat"></span>
+  </button>
   <button type="button" data-tab-btn="more" data-job="sonde ais vdl2 sstv band beacon navaid elt radar1030 dme graves">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.6"/></svg><span data-i18n="tab.more"></span>
   </button>
@@ -720,6 +733,7 @@
 <script src="browser.js"></script>
 <script src="hooks.js"></script>
 <script src="ui.js"></script>
+<script src="units.js"></script>
 <script src="audio.js"></script>
 <script src="record.js"></script>
 <script src="tpms.js"></script>
@@ -737,6 +751,19 @@
 <script src="ais.js"></script>
 <script src="vdl2.js"></script>
 <script src="sstv.js"></script>
+<script src="ext.js"></script>
+<script src="sat.js"></script>
+<script src="satauto.js"></script>
+<script src="apt.js"></script>
+<script src="lrpt.js"></script>
+<script src="satdata.js"></script>
+<script src="lband.js"></script>
+<script src="astro.js"></script>
+<script src="sensors.js"></script>
+<script src="sensors2.js"></script>
+<script src="analyse.js"></script>
+<script src="dab.js"></script>
+<script src="stt.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

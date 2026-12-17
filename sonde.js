@@ -49,8 +49,8 @@ function sdRender() {
     s.serial,
     s.freq_hz ? (s.freq_hz / MHZ).toFixed(3) + ' MHz' : '–',
     morePos(s.lat, s.lon),
-    typeof s.alt_m === 'number' ? Math.round(s.alt_m).toLocaleString() + ' m' : '–',
-    typeof s.ascent_ms === 'number' ? (s.ascent_ms > 0 ? '+' : '') + s.ascent_ms.toFixed(1) + ' m/s' : '–',
+    typeof s.alt_m === 'number' ? Units.altM(s.alt_m) : '–',
+    typeof s.ascent_ms === 'number' ? Units.vrate(s.ascent_ms / 0.00508) : '–',
     sdFmtState(s),
     typeof s.batt_v === 'number' ? s.batt_v.toFixed(1) + ' V' : '–',
     sdSpark(s.serial),
@@ -114,3 +114,5 @@ SDR.onInit.push(() => {
   SD.timer = setInterval(sdRender, 5000);
   sdRender();
 });
+
+Units.watch(() => sdRender());

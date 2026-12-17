@@ -14,12 +14,12 @@ function msEnhanced(e) {
   const out = [];
   for (const k of Object.keys(e)) {
     const d = e[k], p = [];
-    if (d.sel_alt_mcp_ft !== undefined) p.push('sel ' + d.sel_alt_mcp_ft + ' ft');
+    if (d.sel_alt_mcp_ft !== undefined) p.push('sel ' + Units.alt(d.sel_alt_mcp_ft));
     if (d.mag_heading_deg !== undefined) p.push('hdg ' + Math.round(d.mag_heading_deg) + '°');
-    if (d.ias_kt !== undefined) p.push('ias ' + Math.round(d.ias_kt) + ' kt');
+    if (d.ias_kt !== undefined) p.push('ias ' + Units.speed(d.ias_kt));
     if (d.mach !== undefined) p.push('M' + d.mach.toFixed(2));
     if (d.roll_deg !== undefined) p.push('roll ' + d.roll_deg.toFixed(1) + '°');
-    if (d.ground_speed_kt !== undefined) p.push(Math.round(d.ground_speed_kt) + ' kt gs');
+    if (d.ground_speed_kt !== undefined) p.push(Units.speed(d.ground_speed_kt) + ' gs');
     if (d.callsign) p.push(d.callsign);
     out.push((d.register || k) + ' ' + (p.join(' ') || '?') + ' ?');
   }
@@ -35,7 +35,7 @@ function msRender() {
     const sq = (a.squawk || '–') + (a.emergency ? ' ' + a.emergency : '');
     const cells = [
       a.icao, a.callsign ? a.callsign + (a.callsign_from && a.callsign_from !== 'adsb' ? ' ?' : '') : '–', sq,
-      a.alt_ft === undefined ? '–' : a.alt_ft.toLocaleString() + ' ft (' + (a.alt_from || '') + ')',
+      a.alt_ft === undefined ? '–' : Units.alt(a.alt_ft) + (a.alt_from ? ' · ' + a.alt_from : ''),
       msEnhanced(a.enhanced), String(a.messages), msAgo(a.last),
     ];
     cells.forEach((c) => { const td = document.createElement('td'); td.textContent = c; tr.appendChild(td); });
@@ -45,6 +45,7 @@ function msRender() {
   $('#ms-none').hidden = rows.length > 0;
 }
 
+Units.watch(() => msRender());
 SDR.onEvent.modes = (m) => { MS.list.set(m.aircraft.icao, m.aircraft); msRender(); };
 SDR.onEvent.modes_clear = () => { MS.list.clear(); msRender(); };
 SDR.onReconnect.push(() => {

@@ -15,7 +15,7 @@ function apRender() {
   rows.forEach((s) => {
     const tr = document.createElement('tr');
     const pos = s.lat === undefined ? '–' : s.lat.toFixed(4) + ', ' + s.lon.toFixed(4);
-    const mv = s.speed_kmh === undefined ? '' : Math.round(s.speed_kmh) + ' km/h' + (s.course === undefined ? '' : ' · ' + s.course + '°');
+    const mv = s.speed_kmh === undefined ? '' : Units.speedKmh(s.speed_kmh) + (s.course === undefined ? '' : ' · ' + s.course + '°');
     const cells = [s.call, s.type || '–', pos, mv || '–', s.comment || s.info || '', String(s.count), apAgo(s.last)];
     cells.forEach((c) => { const td = document.createElement('td'); td.textContent = c; tr.appendChild(td); });
     tb.appendChild(tr);
@@ -50,3 +50,5 @@ SDR.onInit.push(() => {
   AP.timer = setInterval(apRender, 5000);
   apRender();
 });
+
+Units.watch(() => apRender());

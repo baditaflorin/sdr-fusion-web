@@ -25,10 +25,10 @@ function adRender() {
     const tr = document.createElement('tr');
     const cells = [
       a.icao, a.callsign || '–', adOrigin(a),
-      a.alt_ft === undefined ? '–' : a.alt_ft.toLocaleString() + ' ft',
+      a.alt_ft === undefined ? '–' : Units.alt(a.alt_ft),
       a.lat === undefined ? '–' : a.lat.toFixed(4) + ', ' + a.lon.toFixed(4),
-      a.speed_kt === undefined ? '–' : Math.round(a.speed_kt) + ' kt · ' + Math.round(a.heading) + '°',
-      a.vrate_fpm === undefined ? '–' : (a.vrate_fpm > 0 ? '+' : '') + a.vrate_fpm + ' ft/min',
+      a.speed_kt === undefined ? '–' : Units.speed(a.speed_kt) + ' · ' + Math.round(a.heading) + '°',
+      a.vrate_fpm === undefined ? '–' : Units.vrate(a.vrate_fpm),
       String(a.messages), adAgo(a.last),
     ];
     cells.forEach((c, i) => { const td = document.createElement('td'); td.textContent = c; if (i === 2) td.className = 'l'; tr.appendChild(td); });
@@ -39,6 +39,7 @@ function adRender() {
   $('#ad-none').hidden = rows.length > 0;
 }
 
+Units.watch(() => { adRender(); mcRender(); });
 SDR.onEvent.adsb = (m) => { AD.list.set(m.aircraft.icao, m.aircraft); adRender(); };
 SDR.onReconnect.push(() => {
   api('adsb/aircraft').then((r) => { (r.aircraft || []).forEach((a) => AD.list.set(a.icao, a)); adRender(); }).catch(() => {});
@@ -56,7 +57,7 @@ function mcRender() {
   rows.forEach((e) => {
     const tr = document.createElement('tr');
     const emerg = ['7500', '7600', '7700'].includes(e.code);
-    const alt = e.alt_ft === undefined ? '–' : e.alt_ft.toLocaleString() + ' ft';
+    const alt = e.alt_ft === undefined ? '–' : Units.alt(e.alt_ft);
     [e.code + (e.spi ? ' · SPI' : '') + (emerg ? ' ⚠' : ''), alt, String(e.count), e.level_db.toFixed(0) + ' dB', adAgo(e.last)].forEach((c) => {
       const td = document.createElement('td'); td.textContent = c; tr.appendChild(td);
     });

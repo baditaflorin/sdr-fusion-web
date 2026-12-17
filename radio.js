@@ -31,6 +31,7 @@ const Live = {
     api('live?kind=' + cfg.kind).then((r) => { if (r.report) Live.show(cfg, r.report, r.freq_hz); }).catch(() => {});
   },
   show(cfg, rep, freq) {
+    if (!rep) return; // an event without a report (a job just started, or one that sent progress only): keep what is shown
     const dl = $(cfg.out);
     dl.textContent = '';
     cfg.render(rep, freq).forEach(([k, v, cls]) => {

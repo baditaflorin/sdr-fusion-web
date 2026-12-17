@@ -13,7 +13,7 @@ function aiRender() {
   const rows = [...AI.list.values()].sort((a, b) => new Date(b.last) - new Date(a.last));
   moreFill($('#ai-tbl'), rows.map((v) => {
     const mv = typeof v.sog_kn === 'number'
-      ? v.sog_kn.toFixed(1) + ' kn' + (typeof v.cog === 'number' ? ' · ' + Math.round(v.cog) + '°' : '') : '–';
+      ? Units.speed(v.sog_kn) + (typeof v.cog === 'number' ? ' · ' + Math.round(v.cog) + '°' : '') : '–';
     const country = v.country ? ((v.flag ? v.flag + ' ' : '') + v.country) : '–';
     return [
       String(v.mmsi), v.name || '–', country,
@@ -54,3 +54,5 @@ SDR.onInit.push(() => {
   AI.timer = setInterval(aiRender, 5000);
   aiRender();
 });
+
+Units.watch(() => aiRender());

@@ -26,6 +26,7 @@ function avDrawPolar() {
   const { ctx, w, h } = fitCanvas(c);
   ctx.clearRect(0, 0, w, h);
   const cx = w / 2, cy = h / 2, R = Math.min(w, h) / 2 - 22;
+  if (!(R > 10)) return; // the canvas is hidden or tiny (tab not on screen): nothing to draw, and a negative radius would throw
   const dim = avColor('--dim', '#8b94a7'), line = avColor('--line', '#2a3242'), acc = avColor('--accent', '#4aa3ff'), txt = avColor('--text', '#e6e9ef');
   const cov = AV.cov;
   const maxKm = cov && cov.max_km > 0 ? cov.max_km : 100;
@@ -36,7 +37,7 @@ function avDrawPolar() {
   for (let km = step; km <= top; km += step) {
     const r = R * km / top;
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI); ctx.stroke();
-    ctx.fillText(km + ' km', cx + 3, cy - r - 2);
+    ctx.fillText(Units.distShort(km), cx + 3, cy - r - 2);
   }
   for (let d = 0; d < 360; d += 30) {
     const a = (d - 90) * Math.PI / 180;
@@ -76,7 +77,7 @@ function avRenderCoverage() {
   let best = null, bi = -1;
   cov.sectors.forEach((s, i) => { if (!best || s.max_km > best.max_km) { best = s; bi = i; } });
   const mid = bi * 360 / cov.sectors.length + 180 / cov.sectors.length;
-  el.textContent = t('av.farthest', avInt(best.max_km), Math.round(mid), best.callsign || best.icao, best.alt_ft === undefined ? '–' : avInt(best.alt_ft)) + ' · ' + t('av.positions', avInt(cov.positions));
+  el.textContent = t('av.farthest', Units.dist(best.max_km), Math.round(mid), best.callsign || best.icao, best.alt_ft === undefined ? '–' : Units.alt(best.alt_ft)) + ' · ' + t('av.positions', avInt(cov.positions));
   avDrawPolar();
 }
 
@@ -113,7 +114,7 @@ function avRenderStats() {
   });
   avBars($('#av-airlines'), s.airlines || []);
   avBars($('#av-countries'), s.countries || []);
-  avBars($('#av-alts'), (s.alt_bands || []).filter((b) => b.count > 0));
+  avBars($('#av-alts'), (s.alt_bands || []).filter((b) => b.count > 0).map((b) => (b.from_ft === undefined ? b : { ...b, name: Units.band(b.from_ft, b.to_ft) })));
   $('#av-airlines-none').hidden = (s.airlines || []).length > 0;
 }
 
@@ -190,3 +191,5 @@ SDR.onInit.push(() => {
   clearInterval(AV.timer);
   AV.timer = setInterval(() => { if (S.status && (S.status.state === 'adsb' || S.status.state === 'modes')) avRefresh(); else avRenderAlerts(); }, 10000);
 });
+
+Units.watch(() => { avRenderCoverage(); avRenderStats(); });
