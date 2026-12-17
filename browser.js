@@ -33,15 +33,15 @@
   const ready = (async () => {
     await new Promise((res, rej) => {
       const s = document.createElement('script');
-      s.src = 'wasm_exec.js?v=6c85cfe34d'; s.onload = res; s.onerror = () => rej(new Error('wasm_exec.js'));
+      s.src = 'wasm_exec.js?v=658d17889a'; s.onload = res; s.onerror = () => rej(new Error('wasm_exec.js'));
       document.head.appendChild(s);
     });
     const go = new Go();
     let inst;
     try {
-      inst = await WebAssembly.instantiateStreaming(origFetch('sdr.wasm?v=6c85cfe34d'), go.importObject);
+      inst = await WebAssembly.instantiateStreaming(origFetch('sdr.wasm?v=658d17889a'), go.importObject);
     } catch (e) { // servers that do not send application/wasm
-      const buf = await (await origFetch('sdr.wasm?v=6c85cfe34d')).arrayBuffer();
+      const buf = await (await origFetch('sdr.wasm?v=658d17889a')).arrayBuffer();
       inst = await WebAssembly.instantiate(buf, go.importObject);
     }
     go.run(inst.instance); // never returns: the Go side serves requests
