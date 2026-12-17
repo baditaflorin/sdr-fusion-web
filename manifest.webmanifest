@@ -1,17 +1,27 @@
 {
-  "name": "SDR",
+  "id": "./",
+  "name": "SDR receiver",
   "short_name": "SDR",
-  "description": "RTL-SDR receiver: sweep, listen, RDS, ADS-B, TPMS",
+  "description": "RTL-SDR receiver: sweep, listen, RDS, ADS-B, TPMS, satellites. Receive only.",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#0e1117",
   "theme_color": "#0e1117",
+  "categories": ["utilities", "education"],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Sweep the spectrum", "short_name": "Sweep", "url": "./?tab=sweep", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Listen to a frequency", "short_name": "Listen", "url": "./?tab=listen", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Aircraft (ADS-B)", "short_name": "ADS-B", "url": "./?tab=adsb", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Tyre pressure sensors", "short_name": "TPMS", "url": "./?tab=tpms", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }

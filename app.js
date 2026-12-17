@@ -392,7 +392,7 @@ function renderTable() {
       <td></td><td><button class="play small" type="button" title="${t('peaks.play')}" aria-label="${t('peaks.play')}">▶</button></td>`;
     const bandCell = tr.children[4];
     bandCell.textContent = p.band;
-    if (p.possible_local_noise) { const t = document.createElement('span'); t.className = 'tag'; t.textContent = t('peaks.spur'); bandCell.appendChild(t); }
+    if (p.possible_local_noise) { const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = t('peaks.spur'); bandCell.appendChild(tag); }
     tr.addEventListener('click', () => selectFreq(p.freq_hz));
     tr.querySelector('.play').addEventListener('click', (e) => { e.stopPropagation(); selectFreq(p.freq_hz); $('#ls-mode').value = p.mode; listen(); });
     tb.appendChild(tr);
