@@ -65,7 +65,7 @@ const Tabs = {
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
     Store.set('tab', name);
-    if (typeof Nav !== 'undefined') Nav.sync();
+    if (typeof Nav !== 'undefined') { if (fromUser) Nav.leaveHome(); Nav.sync(); } // a tab chosen by hand (tab bar, keys) leaves the Home screen
     if (fromUser) window.scrollTo(0, 0);
     window.dispatchEvent(new Event('resize')); // canvases in a newly shown card need a redraw at their real size
   },

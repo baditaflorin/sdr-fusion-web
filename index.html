@@ -15,11 +15,17 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
-<link rel="stylesheet" href="style.css?v=7696744735">
+<link rel="stylesheet" href="style.css?v=14b429475c">
 </head>
 <body data-tab="sweep">
 <header id="top">
   <div class="hdr-row">
+    <button id="btn-rail" class="hdr-rail" type="button" data-i18n-title="nav.rail" data-i18n-aria="nav.rail" aria-pressed="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <button id="btn-home" class="hdr-home" type="button" data-i18n-title="nav.home" data-i18n-aria="nav.home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 10v9.5h12V10M10 19.5v-5h4v5"/></svg>
+    </button>
     <h1>SDR <span class="sub" data-i18n="title.sub"></span></h1>
     <div class="hdr-right">
       <select id="units-sel" class="units-sel" data-i18n-title="units.title" aria-label="Units">
@@ -729,50 +735,52 @@
   </button>
 </nav>
 
-<script src="mode.js?v=7696744735"></script>
-<script src="strings.js?v=7696744735"></script>
-<script src="browser.js?v=7696744735"></script>
-<script src="hooks.js?v=7696744735"></script>
-<script src="ui.js?v=7696744735"></script>
-<script src="units.js?v=7696744735"></script>
-<script src="audio.js?v=7696744735"></script>
-<script src="record.js?v=7696744735"></script>
-<script src="tpms.js?v=7696744735"></script>
-<script src="rds.js?v=7696744735"></script>
-<script src="adsb.js?v=7696744735"></script>
-<script src="avstat.js?v=7696744735"></script>
-<script src="band.js?v=7696744735"></script>
-<script src="census.js?v=7696744735"></script>
-<script src="beacon.js?v=7696744735"></script>
-<script src="radio.js?v=7696744735"></script>
-<script src="modes.js?v=7696744735"></script>
-<script src="aprs.js?v=7696744735"></script>
-<script src="more.js?v=7696744735"></script>
-<script src="sonde.js?v=7696744735"></script>
-<script src="ais.js?v=7696744735"></script>
-<script src="vdl2.js?v=7696744735"></script>
-<script src="sstv.js?v=7696744735"></script>
-<script src="ext.js?v=7696744735"></script>
-<script src="sat.js?v=7696744735"></script>
-<script src="satauto.js?v=7696744735"></script>
-<script src="apt.js?v=7696744735"></script>
-<script src="lrpt.js?v=7696744735"></script>
-<script src="satdata.js?v=7696744735"></script>
-<script src="lband.js?v=7696744735"></script>
-<script src="astro.js?v=7696744735"></script>
-<script src="sensors.js?v=7696744735"></script>
-<script src="sensors2.js?v=7696744735"></script>
-<script src="analyse.js?v=7696744735"></script>
-<script src="dab.js?v=7696744735"></script>
-<script src="stt.js?v=7696744735"></script>
-<script src="pwa.js?v=7696744735"></script>
-<script src="cells.js?v=7696744735"></script>
-<script src="calibrate.js?v=7696744735"></script>
-<script src="map.js?v=7696744735"></script>
-<script src="learn.js?v=7696744735"></script>
-<script src="retro.js?v=7696744735"></script>
-<script src="sdk.js?v=7696744735"></script>
-<script src="nav.js?v=7696744735"></script>
-<script src="app.js?v=7696744735"></script>
+<script src="mode.js?v=14b429475c"></script>
+<script src="strings.js?v=14b429475c"></script>
+<script src="browser.js?v=14b429475c"></script>
+<script src="hooks.js?v=14b429475c"></script>
+<script src="ui.js?v=14b429475c"></script>
+<script src="units.js?v=14b429475c"></script>
+<script src="audio.js?v=14b429475c"></script>
+<script src="record.js?v=14b429475c"></script>
+<script src="tpms.js?v=14b429475c"></script>
+<script src="rds.js?v=14b429475c"></script>
+<script src="adsb.js?v=14b429475c"></script>
+<script src="avstat.js?v=14b429475c"></script>
+<script src="band.js?v=14b429475c"></script>
+<script src="census.js?v=14b429475c"></script>
+<script src="beacon.js?v=14b429475c"></script>
+<script src="radio.js?v=14b429475c"></script>
+<script src="modes.js?v=14b429475c"></script>
+<script src="aprs.js?v=14b429475c"></script>
+<script src="more.js?v=14b429475c"></script>
+<script src="sonde.js?v=14b429475c"></script>
+<script src="ais.js?v=14b429475c"></script>
+<script src="vdl2.js?v=14b429475c"></script>
+<script src="sstv.js?v=14b429475c"></script>
+<script src="ext.js?v=14b429475c"></script>
+<script src="sat.js?v=14b429475c"></script>
+<script src="satauto.js?v=14b429475c"></script>
+<script src="apt.js?v=14b429475c"></script>
+<script src="lrpt.js?v=14b429475c"></script>
+<script src="satdata.js?v=14b429475c"></script>
+<script src="lband.js?v=14b429475c"></script>
+<script src="astro.js?v=14b429475c"></script>
+<script src="sensors.js?v=14b429475c"></script>
+<script src="sensors2.js?v=14b429475c"></script>
+<script src="analyse.js?v=14b429475c"></script>
+<script src="dab.js?v=14b429475c"></script>
+<script src="stt.js?v=14b429475c"></script>
+<script src="pwa.js?v=14b429475c"></script>
+<script src="cells.js?v=14b429475c"></script>
+<script src="calibrate.js?v=14b429475c"></script>
+<script src="map.js?v=14b429475c"></script>
+<script src="learn.js?v=14b429475c"></script>
+<script src="retro.js?v=14b429475c"></script>
+<script src="sdk.js?v=14b429475c"></script>
+<script src="icons.js?v=14b429475c"></script>
+<script src="visual.js?v=14b429475c"></script>
+<script src="nav.js?v=14b429475c"></script>
+<script src="app.js?v=14b429475c"></script>
 </body>
 </html>
