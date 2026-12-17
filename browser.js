@@ -33,15 +33,15 @@
   const ready = (async () => {
     await new Promise((res, rej) => {
       const s = document.createElement('script');
-      s.src = 'wasm_exec.js?v=658d17889a'; s.onload = res; s.onerror = () => rej(new Error('wasm_exec.js'));
+      s.src = 'wasm_exec.js?v=75afc01915'; s.onload = res; s.onerror = () => rej(new Error('wasm_exec.js'));
       document.head.appendChild(s);
     });
     const go = new Go();
     let inst;
     try {
-      inst = await WebAssembly.instantiateStreaming(origFetch('sdr.wasm?v=658d17889a'), go.importObject);
+      inst = await WebAssembly.instantiateStreaming(origFetch('sdr.wasm?v=75afc01915'), go.importObject);
     } catch (e) { // servers that do not send application/wasm
-      const buf = await (await origFetch('sdr.wasm?v=658d17889a')).arrayBuffer();
+      const buf = await (await origFetch('sdr.wasm?v=75afc01915')).arrayBuffer();
       inst = await WebAssembly.instantiate(buf, go.importObject);
     }
     go.run(inst.instance); // never returns: the Go side serves requests
@@ -127,6 +127,15 @@
     document.body.appendChild(d); d.click(); d.remove();
     setTimeout(() => URL.revokeObjectURL(d.href), 10000);
   }, true);
+
+  // A USB port reset, called by the engine (internal/usbweb) before it gives up on a dongle that stalls or streams nothing: it does what
+  // unplugging the dongle would. After the reset the device is still open, but make sure the configuration and the interface are in place.
+  window.sdrUsbReset = async function (dev) {
+    await dev.reset();
+    if (dev.configuration === null) await dev.selectConfiguration(1);
+    try { await dev.claimInterface(0); } catch (e) { if (e.name !== 'InvalidStateError') throw e; } // already claimed is fine
+    try { await dev.clearHalt('in', 1); } catch (e) { console.warn('[sdr] clearHalt after reset:', e.message); }
+  };
 
   // ---- USB connection (needs a click) ----
   function say(text, cls) { msg.textContent = text; msg.className = 'msg ' + (cls || ''); }
