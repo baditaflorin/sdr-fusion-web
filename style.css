@@ -584,8 +584,8 @@ body.nav-rail .nav-i .badge { display: none; }
 .learn-box:not(.more) .learn-more { display: none; }
 .learn-more-btn { margin-top: 8px; min-height: 30px; padding: 0 12px; border-radius: 999px; background: none; color: var(--accent); border: 1px solid var(--line); font-size: 12px; font-weight: 600; }
 .learn-box.more .learn-more-btn { color: var(--dim); }
-/* in the side bar a badge is a dot (the entry's name needs the room); its text is the tooltip. Blue = heard, hollow = quiet. */
-.sidenav .badge { flex: none; width: 9px; height: 9px; min-width: 0; padding: 0; margin-left: 6px; font-size: 0; line-height: 0; overflow: hidden; border-radius: 50%; border: 2px solid var(--accent); background: var(--accent); }
+/* in the side bar a badge is a dot on the corner of the entry's icon (the name needs the room); its text is the tooltip. Blue = heard, hollow = quiet. */
+.sidenav .badge { position: absolute; left: 30px; top: 6px; flex: none; width: 10px; height: 10px; min-width: 0; padding: 0; margin: 0; font-size: 0; line-height: 0; overflow: hidden; border-radius: 50%; border: 2px solid var(--accent); background: var(--accent); box-shadow: 0 0 0 2px var(--panel); }
 .sidenav .badge[data-kind="quiet"] { background: transparent; border-color: var(--dim); }
 
 /* phones: the sub-tab selector of More and Satellites is ONE row you swipe (17 sub-tabs in a wrapped grid took the whole first screen; Home is the index) */

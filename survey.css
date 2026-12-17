@@ -27,6 +27,50 @@
 .ar-st-foot span { min-width: 0; overflow-wrap: anywhere; }
 .ar-st-foot span:first-child { color: var(--text); font-weight: 600; }
 
+/* ---------- the auto-survey block and "Since you looked" (both sit above the rows) ---------- */
+.ar-au, .ar-since { margin-top: 14px; padding: 12px; min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-2); }
+.ar-sec-h { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; min-width: 0; }
+.ar-sec-h b { min-width: 0; font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
+.ar-sec-s { flex: 1 1 14em; min-width: 0; font-size: 12px; color: var(--dim); overflow-wrap: anywhere; }
+.ar-since .ar-sec-h .small { flex: none; max-width: 100%; }
+/* the Off | 15 min | 30 min | 1 h | 3 h switch: the shared .seg turns into one swipeable row on phones; here five short buttons always fit, so it stays a grid */
+.seg.ar-seg { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; overflow: visible; margin-top: 10px; padding: 3px; min-width: 0;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+.seg.ar-seg.ar-seg2 { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 8px; }
+.seg.ar-seg button { flex: initial; min-width: 0; min-height: 40px; padding: 6px 2px; border-radius: 7px; font-size: 14px; white-space: normal; overflow-wrap: anywhere; }
+.seg.ar-seg button[aria-pressed="true"] { background: var(--sel); color: var(--accent); }
+.ar-au-modesub { margin-top: 6px; font-size: 12px; color: var(--dim); overflow-wrap: anywhere; }
+.ar-au-st { display: flex; align-items: center; gap: 10px; min-width: 0; margin-top: 12px; }
+.ar-au-st .chip-ico { width: 36px; height: 36px; border-radius: 11px; }
+.ar-au-st .chip-ico svg { width: 22px; height: 22px; }
+.ar-au-st[data-s="running"] .chip-ico { color: var(--ok); }
+.ar-au-st[data-s="blocked"] .chip-ico { color: var(--accent-2); }
+.ar-au-st[data-s="off"] { opacity: .8; }
+.ar-au-txt { flex: 1 1 0; min-width: 0; }
+.ar-au-stx { font-size: 14px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.ar-au-next { margin-top: 2px; font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ar-au-next:empty { display: none; }
+.ar-au-push { margin-top: 8px; min-width: 0; }
+.ar-au-push span { min-width: 0; overflow-wrap: anywhere; }
+
+.ar-ch { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ar-ch:empty { display: none; }
+.ar-ch-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ico main open"; gap: 4px 10px; align-items: center; min-width: 0; padding: 8px 10px;
+  background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--g, var(--line)); border-radius: 10px; }
+.ar-ch-row > .chip-ico { grid-area: ico; width: 34px; height: 34px; border-radius: 10px; }
+.ar-ch-row > .chip-ico svg { width: 20px; height: 20px; }
+.ar-ch-main { grid-area: main; min-width: 0; }
+.ar-ch-t { font-size: 14px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.ar-ch-m { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-top: 2px; min-width: 0; font-size: 12px; color: var(--dim); }
+.ar-ch-when { min-width: 0; overflow-wrap: anywhere; }
+.ar-ch-row[data-k="new"] .ar-ch-t, .ar-ch-row[data-k="more"] .ar-ch-t { color: var(--ok); }
+.ar-ch-row[data-k="gone"] .ar-ch-t, .ar-ch-row[data-k="less"] .ar-ch-t { color: var(--accent-2); }
+.ar-ch-empty { margin-top: 10px; font-size: 13px; color: var(--dim); overflow-wrap: anywhere; }
+.ar-ch-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-top: 8px; min-width: 0; }
+.ar-ch-foot:not(:has(:not([hidden]))) { display: none; }
+.ar-ch-foot > * { min-width: 0; max-width: 100%; }
+.ar-ch-cap { font-size: 12px; color: var(--dim); overflow-wrap: anywhere; }
+
 /* ---------- the summary chips above the rows ---------- */
 .ar-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 14px; min-width: 0; }
 .ar-sum > span { min-width: 0; overflow-wrap: anywhere; }
@@ -85,6 +129,9 @@
   .ar-u { margin-top: 0; }
   .ar-st-n { max-width: 34%; }
   .ar-hero { font-size: 18px; }
+  .ar-ch-row { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ico main" "open open"; }
+  .ar-ch-row > .ar-open { justify-self: start; }
+  .seg.ar-seg button { font-size: 13px; }
 }
 
 /* ---------- the button on Home ---------- */
@@ -99,6 +146,8 @@
 .ar-home-s { font-size: 14px; line-height: 1.35; color: var(--dim); overflow-wrap: anywhere; }
 .ar-home-bar { display: block; height: 5px; margin-top: 4px; border-radius: 3px; overflow: hidden; background: var(--bg); border: 1px solid var(--line); box-sizing: border-box; }
 .ar-home-bar i { display: block; height: 100%; width: 0; background: var(--accent-2); transition: width .25s linear; }
+.ar-home-c { align-self: flex-start; max-width: 100%; padding: 1px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; line-height: 1.6; color: var(--accent); background: var(--sel); overflow-wrap: anywhere; }
+.ar-home-c[hidden] { display: none; }
 .ar-home.ar-on { border-color: var(--ok); }
 .ar-home.ar-on .ar-home-s { color: var(--text); font-variant-numeric: tabular-nums; }
 @media (max-width: 959px) { .ar-home { min-height: 76px; padding: 10px 12px; gap: 12px; } .ar-home-h { font-size: 18px; } }
