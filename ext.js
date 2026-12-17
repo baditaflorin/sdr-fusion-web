@@ -31,6 +31,7 @@ const ExtUI = {
           b.tabIndex = on ? 0 : -1;
         });
         Store.set('sub.' + tab, name);
+        if (typeof Nav !== 'undefined') Nav.sync();
       },
     };
     this.segs[tab] = o;
@@ -62,6 +63,7 @@ const ExtUI = {
     // the tab's bottom-bar button shows a dot while one of the jobs runs
     const tb = document.querySelector('[data-tab-btn="' + tab + '"]');
     if (tb && jobs) tb.dataset.job = ((tb.dataset.job || '') + ' ' + jobs).trim();
+    if (typeof Nav !== 'undefined' && Nav.el) Nav.rebuild(); // a decoder added after the page started (the SDK) gets its side bar entry
   },
   card(c) {
     const host = document.querySelector(c.side === 'aside' ? '.layout > aside' : '.layout > main');

@@ -15,7 +15,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
-<link rel="stylesheet" href="style.css?v=67d1ac82ab">
+<link rel="stylesheet" href="style.css?v=7696744735">
 </head>
 <body data-tab="sweep">
 <header id="top">
@@ -38,8 +38,9 @@
 </header>
 
 <!--
-  Cards. One card = one <section class="card" data-tab="NAME">. On a phone (< 720 px) only the cards of the
-  selected bottom tab are shown; on a wider screen everything is shown (controls in <aside>, displays in <main>).
+  Cards. One card = one <section class="card" data-tab="NAME">. Below 960 px (phones, tablets) only the cards of the
+  selected bottom tab are shown; from 960 px up the side bar (nav.js) groups every tool and only the chosen tool's cards are shown
+  (controls in <aside>, displays in <main>).
   The tab bar at the bottom of this file must have a matching <button data-tab-btn="NAME">. See docs/MOBILE.md.
 -->
 <div class="layout">
@@ -207,7 +208,7 @@
       <div class="seg" id="sat-seg" role="tablist" data-i18n-aria="sat.label"></div>
     </section>
 
-    <!-- "More" tab: four decoders. On a phone the segmented selector shows one decoder's two cards at a time (data-sub); from 720 px up everything is shown and the selector is hidden. -->
+    <!-- "More" tab: four decoders. The segmented selector shows one decoder's cards at a time (data-sub); from 960 px up the side bar (nav.js) replaces the selector. -->
     <section class="card seg-card" data-tab="more">
       <div class="seg" id="more-seg" role="tablist" data-i18n-aria="more.label">
         <button type="button" role="tab" data-sub-btn="sonde" data-job="sonde" data-i18n="more.sonde"></button>
@@ -697,7 +698,7 @@
 </div>
 <footer class="foot" data-i18n="footer"></footer>
 
-<!-- Bottom tab bar (shown below 720 px only). One button per data-tab; data-job = the server state that marks it busy. -->
+<!-- Bottom tab bar (shown below 960 px only). One button per data-tab; data-job = the server state that marks it busy. -->
 <nav id="tabbar" class="tabbar" data-i18n-aria="nav.label">
   <button type="button" data-tab-btn="sweep" data-job="scan">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 18V13M9 18V8M13 18v-8M17 18V5"/></svg><span data-i18n="tab.sweep"></span>
@@ -728,49 +729,50 @@
   </button>
 </nav>
 
-<script src="mode.js?v=67d1ac82ab"></script>
-<script src="strings.js?v=67d1ac82ab"></script>
-<script src="browser.js?v=67d1ac82ab"></script>
-<script src="hooks.js?v=67d1ac82ab"></script>
-<script src="ui.js?v=67d1ac82ab"></script>
-<script src="units.js?v=67d1ac82ab"></script>
-<script src="audio.js?v=67d1ac82ab"></script>
-<script src="record.js?v=67d1ac82ab"></script>
-<script src="tpms.js?v=67d1ac82ab"></script>
-<script src="rds.js?v=67d1ac82ab"></script>
-<script src="adsb.js?v=67d1ac82ab"></script>
-<script src="avstat.js?v=67d1ac82ab"></script>
-<script src="band.js?v=67d1ac82ab"></script>
-<script src="census.js?v=67d1ac82ab"></script>
-<script src="beacon.js?v=67d1ac82ab"></script>
-<script src="radio.js?v=67d1ac82ab"></script>
-<script src="modes.js?v=67d1ac82ab"></script>
-<script src="aprs.js?v=67d1ac82ab"></script>
-<script src="more.js?v=67d1ac82ab"></script>
-<script src="sonde.js?v=67d1ac82ab"></script>
-<script src="ais.js?v=67d1ac82ab"></script>
-<script src="vdl2.js?v=67d1ac82ab"></script>
-<script src="sstv.js?v=67d1ac82ab"></script>
-<script src="ext.js?v=67d1ac82ab"></script>
-<script src="sat.js?v=67d1ac82ab"></script>
-<script src="satauto.js?v=67d1ac82ab"></script>
-<script src="apt.js?v=67d1ac82ab"></script>
-<script src="lrpt.js?v=67d1ac82ab"></script>
-<script src="satdata.js?v=67d1ac82ab"></script>
-<script src="lband.js?v=67d1ac82ab"></script>
-<script src="astro.js?v=67d1ac82ab"></script>
-<script src="sensors.js?v=67d1ac82ab"></script>
-<script src="sensors2.js?v=67d1ac82ab"></script>
-<script src="analyse.js?v=67d1ac82ab"></script>
-<script src="dab.js?v=67d1ac82ab"></script>
-<script src="stt.js?v=67d1ac82ab"></script>
-<script src="pwa.js?v=67d1ac82ab"></script>
-<script src="cells.js?v=67d1ac82ab"></script>
-<script src="calibrate.js?v=67d1ac82ab"></script>
-<script src="map.js?v=67d1ac82ab"></script>
-<script src="learn.js?v=67d1ac82ab"></script>
-<script src="retro.js?v=67d1ac82ab"></script>
-<script src="sdk.js?v=67d1ac82ab"></script>
-<script src="app.js?v=67d1ac82ab"></script>
+<script src="mode.js?v=7696744735"></script>
+<script src="strings.js?v=7696744735"></script>
+<script src="browser.js?v=7696744735"></script>
+<script src="hooks.js?v=7696744735"></script>
+<script src="ui.js?v=7696744735"></script>
+<script src="units.js?v=7696744735"></script>
+<script src="audio.js?v=7696744735"></script>
+<script src="record.js?v=7696744735"></script>
+<script src="tpms.js?v=7696744735"></script>
+<script src="rds.js?v=7696744735"></script>
+<script src="adsb.js?v=7696744735"></script>
+<script src="avstat.js?v=7696744735"></script>
+<script src="band.js?v=7696744735"></script>
+<script src="census.js?v=7696744735"></script>
+<script src="beacon.js?v=7696744735"></script>
+<script src="radio.js?v=7696744735"></script>
+<script src="modes.js?v=7696744735"></script>
+<script src="aprs.js?v=7696744735"></script>
+<script src="more.js?v=7696744735"></script>
+<script src="sonde.js?v=7696744735"></script>
+<script src="ais.js?v=7696744735"></script>
+<script src="vdl2.js?v=7696744735"></script>
+<script src="sstv.js?v=7696744735"></script>
+<script src="ext.js?v=7696744735"></script>
+<script src="sat.js?v=7696744735"></script>
+<script src="satauto.js?v=7696744735"></script>
+<script src="apt.js?v=7696744735"></script>
+<script src="lrpt.js?v=7696744735"></script>
+<script src="satdata.js?v=7696744735"></script>
+<script src="lband.js?v=7696744735"></script>
+<script src="astro.js?v=7696744735"></script>
+<script src="sensors.js?v=7696744735"></script>
+<script src="sensors2.js?v=7696744735"></script>
+<script src="analyse.js?v=7696744735"></script>
+<script src="dab.js?v=7696744735"></script>
+<script src="stt.js?v=7696744735"></script>
+<script src="pwa.js?v=7696744735"></script>
+<script src="cells.js?v=7696744735"></script>
+<script src="calibrate.js?v=7696744735"></script>
+<script src="map.js?v=7696744735"></script>
+<script src="learn.js?v=7696744735"></script>
+<script src="retro.js?v=7696744735"></script>
+<script src="sdk.js?v=7696744735"></script>
+<script src="nav.js?v=7696744735"></script>
+<script src="app.js?v=7696744735"></script>
 </body>
 </html>

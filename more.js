@@ -1,6 +1,6 @@
 // "More" tab shell: the segmented selector (Sonde | AIS | VDL2 | SSTV) and small helpers shared by sonde.js, ais.js,
 // vdl2.js and sstv.js. On a phone only the cards of the chosen decoder are shown (CSS: .card[data-sub]:not(.sub-on)
-// below 720 px); on a wider screen every card is shown and the selector is hidden.
+// at every width); from 960 px up the selector is hidden and the side bar (nav.js) has an entry per decoder.
 'use strict';
 
 const More = {
@@ -16,6 +16,7 @@ const More = {
       b.tabIndex = on ? 0 : -1;
     });
     Store.set('sub', name);
+    if (typeof Nav !== 'undefined') Nav.sync();
   },
   mark(st) { // dot on the selector button whose job is running
     document.querySelectorAll('#more-seg [data-sub-btn]').forEach((b) => b.classList.toggle('busy', b.dataset.job.split(' ').includes(st.state)));

@@ -96,7 +96,6 @@ button.stopall:hover:not(:disabled) { border-color: var(--text); }
 /* ---------- layout ---------- */
 .layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; flex: 1 0 auto; width: 100%;
   padding: 16px calc(20px + var(--sar)) 28px calc(20px + var(--sal)); }
-@media (min-width: 720px) and (max-width: 899px) { .layout { grid-template-columns: 270px minmax(0, 1fr); gap: 12px; padding-left: calc(12px + var(--sal)); padding-right: calc(12px + var(--sar)); } }
 aside, main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; min-width: 0; }
 .card-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -202,8 +201,8 @@ a.btnlink:hover { border-color: var(--accent); }
 .seg button:hover:not(:disabled) { border-color: transparent; color: var(--text); }
 .seg button[aria-selected=true] { background: var(--sel); color: var(--accent); }
 .seg button.busy::after { content: ""; position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
-@media (min-width: 720px) { .seg-card { display: none; } }   /* wide screens show all four decoders, no selector needed */
-@media (max-width: 719px) { body.tabs-on .card[data-sub]:not(.sub-on) { display: none; } }
+@media (min-width: 960px) { .seg-card { display: none; } }   /* the wide layout has the side bar (nav.js): every sub-tab is an entry there */
+body.tabs-on .card[data-sub]:not(.sub-on) { display: none; }   /* one sub-tab at a time on every screen size */
 /* The Satellites tab has too many cards to show them all at once: one sub-tab at a time on every screen size */
 body.tabs-on .card[data-tab="sat"][data-sub]:not(.sub-on) { display: none; }
 /* tables with explicit left/right alignment: <th class="l"> = text column (left), the rest numbers (right) */
@@ -229,10 +228,10 @@ body.tabs-on .card[data-tab="sat"][data-sub]:not(.sub-on) { display: none; }
 .sstv-fill { height: 100%; width: 0; background: var(--accent-2); transition: width .3s; }
 .sstv-item .progress.done .sstv-fill { background: var(--ok); }
 
-/* ---------- bottom tab bar (phones) ---------- */
+/* ---------- bottom tab bar (phones and tablets, below 960 px) ---------- */
 .tabbar { display: none; }
 
-@media (max-width: 719px) {
+@media (max-width: 959px) {
   body { padding-bottom: calc(60px + var(--sab)); }
   header { padding-left: calc(12px + var(--sal)); padding-right: calc(12px + var(--sar)); padding-bottom: 8px; }
   h1 .sub { display: none; }
@@ -409,3 +408,31 @@ button.map-danger:disabled { opacity: 0.45; cursor: not-allowed; }
 .learn-here { margin: 0 0 8px; font-weight: 600; }
 .learn-note { margin: 10px 0 0; font-size: 11px; color: var(--dim); }
 @media (max-width: 719px) { .hdr-right { flex-wrap: wrap; row-gap: 6px; } }
+
+/* nav: the side bar of the wide layout (nav.js). Below 960 px the bottom tab bar and the sub-tab selectors are used instead. */
+.sidenav { display: none; }
+@media (min-width: 960px) {
+  .layout { grid-template-columns: 224px 300px minmax(0, 1fr); }
+  .layout > .sidenav { display: block; grid-column: 1; grid-row: 1; position: sticky; top: 12px; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px);
+    overflow-y: auto; padding: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  .layout > aside { grid-column: 2; grid-row: 1; }
+  .layout > main { grid-column: 3; grid-row: 1; }
+  .layout.no-aside > aside { display: none; }
+  .layout.no-aside > main { grid-column: 2 / -1; }
+  /* a tool whose cards are all controls (VOR, ILS, DME...): use the room of the empty column instead of one narrow strip */
+  .layout.no-main > main { display: none; }
+  .layout.no-main > aside { grid-column: 2 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-items: start; }
+  /* one tool at a time: only the cards of the chosen entry are shown */
+  body.tabs-on .card[data-tab]:not(.tab-on) { display: none; }
+  .nav-g { margin: 16px 10px 4px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .nav-g:first-child { margin-top: 6px; }
+  .nav-i { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 34px; padding: 6px 10px;
+    border: 0; border-radius: 7px; background: none; color: var(--text); font-weight: 500; text-align: left; }
+  .nav-i:hover:not(:disabled) { background: var(--panel-2); border-color: transparent; }
+  .nav-i.on { background: var(--sel); color: var(--accent); font-weight: 600; }
+  .nav-i:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .nav-i.busy::after { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+}
+@media (min-width: 960px) and (max-width: 1199px) {
+  .layout { grid-template-columns: 196px 250px minmax(0, 1fr); gap: 12px; padding-left: calc(12px + var(--sal)); padding-right: calc(12px + var(--sar)); }
+}
