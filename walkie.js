@@ -349,7 +349,7 @@ SDR.onInit.push(() => {
   $('#wk-find').addEventListener('click', () => wkStart('walkie/find'));
   $('#wk-stop').addEventListener('click', async () => { try { await api('stop', 'POST', {}); Player.stop(); await wkLoad(); } catch (e) { showBanner(e.message); } });
   $('#wk-demo').addEventListener('change', () => { if (WK.state) wkRender(WK.state); });
-  $('#wk-calib').addEventListener('click', () => Nav.open('more/calib'));
+  $('#wk-calib').addEventListener('click', () => Nav.open('more', 'calib'));
   $('#wk-clear').addEventListener('click', async () => { try { await api('walkie/clear', 'POST', {}); await wkLoad(); } catch (e) { showBanner(e.message); } });
   SDR.onStatus.push((st) => {
     // another tool took the dongle, or the job ended: read the final state once

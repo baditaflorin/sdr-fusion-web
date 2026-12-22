@@ -77,7 +77,8 @@ function applyStatus(st) {
   if (st.dongle_ok) { d.className = 'chip ok'; d.textContent = t('chip.dongle.ok', st.tuner); }
   else if (st.dongle_error) { d.className = 'chip bad'; d.textContent = t('chip.dongle.bad'); }
   else { d.className = 'chip'; d.textContent = t('chip.dongle.wait'); }
-  showBanner(st.error || (!st.dongle_ok && st.dongle_error) || '');
+  // the walkie-talkie demo needs no dongle, and a real walkie job that cannot open it ends with an error
+  showBanner(st.error || (!st.dongle_ok && st.state !== 'walkie' && st.dongle_error) || '');
 
   const busy = st.state !== 'idle';
   $('#btn-scan').disabled = st.state === 'scan';
