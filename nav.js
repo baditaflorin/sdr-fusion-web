@@ -30,6 +30,7 @@ addStrings({
   'nav.i.more.around': 'Around me',
   'nav.i.more.almanac': 'Almanac',
   'nav.i.more.weather': 'Weather',
+  'nav.i.more.walkie': 'Walkie-talkie',
   'nav.i.sweep': 'Spectrum sweep',
   'nav.i.listen': 'Listen',
   'nav.i.rds': 'FM radio (RDS)',
@@ -64,6 +65,7 @@ addStrings({
   'nav.p.more.around': 'Scan once: what can I receive here?',
   'nav.p.more.almanac': 'When to listen: passes, showers, events',
   'nav.p.more.weather': 'Pictures, balloons and sensors near you',
+  'nav.p.more.walkie': 'Hear and record handheld radios',
   'nav.p.sat.passes': 'Which satellites fly over, and when',
   'nav.p.sweep': 'See which frequencies are busy',
   'nav.p.listen': 'Tune a frequency and hear it',
@@ -95,7 +97,7 @@ addStrings({
 // The key's last part names the colour (--g-listen, --g-air ... in style.css).
 const NAV_GROUPS = [
   { key: 'nav.g.now', items: ['more/around', 'more/weather', 'more/almanac', 'sat/passes'] },
-  { key: 'nav.g.listen', items: ['sweep', 'listen', 'rds', 'more/sstv'] },
+  { key: 'nav.g.listen', items: ['more/walkie', 'listen', 'sweep', 'rds', 'more/sstv'] },
   { key: 'nav.g.air', items: ['adsb', 'more/vdl2', 'more/nav'] },
   { key: 'nav.g.space', items: ['sat/lrpt', 'sat/data', 'sat/burst', 'more/astro', 'sat/apt'] },
   { key: 'nav.g.track', items: ['more/map', 'aprs', 'more/ais', 'more/sonde'] },

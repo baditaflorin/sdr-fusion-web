@@ -90,7 +90,10 @@ const Player = {
   stop() { if (this.ctl) this.ctl.abort(); },
   setVolume(v) { if (this.gain) this.gain.gain.value = Math.pow(v / 100, 2); },
 
-  wanted() { return !!(S.status && S.status.state === 'listen' && $('#ls-browser').checked); },
+  wanted() {
+    const st = S.status && S.status.state;
+    return !!((st === 'listen' && $('#ls-browser').checked) || (st === 'walkie' && $('#wk-sound') && $('#wk-sound').checked));
+  },
 
   // Show what the audio is doing, and a button when the user has to tap.
   render() {
