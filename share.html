@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share this dongle - SDR Fusion</title>
+<link rel="icon" href="icon.svg">
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 17px/1.5 system-ui, sans-serif; max-width: 34rem; margin: 0 auto; padding: 2rem 1.25rem; }
+  button { font: inherit; padding: .7rem 1.2rem; border-radius: .6rem; border: 0; background: #2f6fde; color: #fff; cursor: pointer; }
+  button[disabled] { opacity: .5; cursor: default; }
+  button.plain { background: none; color: inherit; text-decoration: underline; padding: .3rem 0; }
+  #code { font: 700 2.6rem/1.2 ui-monospace, monospace; letter-spacing: .08em; margin: .3rem 0; user-select: all; }
+  #state { font-weight: 600; }
+  .bad { color: #d33; }
+  .good { color: #2a9d4a; }
+  .small { opacity: .7; font-size: .9rem; }
+</style>
+</head>
+<body>
+<h1>Share this dongle</h1>
+<p>Plug the radio dongle into this computer and press the button. Another computer can then use it, as long as this tab stays open.</p>
+<p><button id="go" disabled>Loading...</button></p>
+<div id="live" hidden>
+  <p class="small">Code for the other computer:</p>
+  <div id="code"></div>
+  <p id="state"></p>
+  <p class="small" id="sent"></p>
+  <p class="small">Keep this window visible and the computer on power. Anyone with the code can receive from your dongle.</p>
+  <p><button class="plain" id="renew">Make a new code</button></p>
+</div>
+<p id="msg" class="bad" role="alert"></p>
+<script src="share.js?v=53b74f8e27"></script>
+</body>
+</html>
