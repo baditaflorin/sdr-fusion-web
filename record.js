@@ -70,7 +70,7 @@ async function loadRecordings() {
     if (m.partial) parts.push(t('rec.list.partial'));
     const tr = document.createElement('tr');
     const name = document.createElement('td'); name.className = 'l'; name.textContent = e.name;
-    const kind = document.createElement('td'); kind.className = 'l'; kind.textContent = e.kind === 'iq' ? 'IQ (cu8)' : 'WAV';
+    const kind = document.createElement('td'); kind.className = 'l'; kind.textContent = e.kind === 'iq' ? 'IQ (cu8)' : e.kind === 'picture' ? 'PNG' : 'WAV';
     const size = document.createElement('td'); size.textContent = fmtSize(e.bytes);
     const when = document.createElement('td'); when.className = 'l'; when.textContent = new Date(e.modified).toLocaleString();
     const info = document.createElement('td'); info.className = 'l'; info.textContent = parts.join(' · ');

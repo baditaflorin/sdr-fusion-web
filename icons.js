@@ -38,6 +38,7 @@ const ICON_SHAPES = {
   'more/calib': '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   'files': '<path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/><circle cx="12" cy="15" r="2.2"/>',
   'more/around': '<circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="9"/><path d="M12 12l6-6"/>',
+  'more/weather': '<circle cx="8" cy="8" r="3"/><path d="M8 2.5v1M2.5 8h1M4.1 4.1l.7.7M11.9 4.1l-.7.7"/><path d="M9.5 19.5h7.5a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6 1.4 2.9 2.9 0 0 0 1.8 5.6z"/>',
   'more/almanac': '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M8.5 14h.01M12 14h.01M15.5 14h.01M8.5 17h.01M12 17h.01"/>',
   'home': '<path d="M4 11l8-7 8 7"/><path d="M6 10v9.5h12V10M10 19.5v-5h4v5"/>',
   'chip': '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',

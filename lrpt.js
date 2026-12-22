@@ -20,7 +20,7 @@ addStrings({
   'lrpt.save': 'Save pictures',
   'lrpt.clear': 'Clear',
   'lrpt.saved': 'Saved {0} files: {1}',
-  'lrpt.help': 'Meteor-M satellites send colour weather pictures as a digital signal (QPSK, 72 kbit/s) that your dongle can decode. Start the receiver a minute before the satellite rises and leave it running until it sets (about 10 to 15 minutes). A small whip antenna gets only the middle of a high pass, and the picture will have gaps. A 137 MHz V-dipole or a quadrifilar helix (QFH) held outdoors with a clear sky is far better: it gives whole passes with few gaps. Meteor-M2-3 is on 137.900 MHz, Meteor-M2-4 on 137.100 MHz; the pass times are in the pass list. The 80 kbit/s mode that Meteor sometimes uses is not decoded.',
+  'lrpt.help': 'Meteor-M satellites send colour weather pictures as a digital signal (offset QPSK, 72 kbit/s) that your dongle can decode. Start the receiver a minute before the satellite rises and leave it running until it sets (about 10 to 15 minutes). A small whip antenna gets only the middle of a high pass, and the picture will have gaps. A 137 MHz V-dipole or a quadrifilar helix (QFH) held outdoors with a clear sky is far better: it gives whole passes with few gaps. Meteor-M2-3 is on 137.900 MHz, Meteor-M2-4 on 137.100 MHz; the pass times are in the pass list. The interleaved 80 kbit/s mode that Meteor sometimes uses is not decoded.',
   'lrpt.status.h': 'Receiver',
   'lrpt.st.idle': 'Not running.',
   'lrpt.st.search': 'Listening, no satellite signal yet.',
