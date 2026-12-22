@@ -18,6 +18,10 @@
     return c.slice(0, 4) + '-' + c.slice(4);
   }
   let code = localStorage.getItem('sdr.share.code');
+  // A link can carry the code (share.html#K7QD-M2XR), so nothing has to be read back to the other computer.
+  // It is after the #, so it is never sent to the web server.
+  const given = /^#([2-9A-HJKMNP-TV-Z]{4})-?([2-9A-HJKMNP-TV-Z]{4})$/i.exec(location.hash);
+  if (given) { code = (given[1] + '-' + given[2]).toUpperCase(); localStorage.setItem('sdr.share.code', code); }
   if (!code) { code = newCode(); localStorage.setItem('sdr.share.code', code); }
   const topic = () => 'sdr-share-' + code.replace('-', '');
 
@@ -27,11 +31,11 @@
   async function engine() {
     await new Promise((res, rej) => {
       const s = document.createElement('script');
-      s.src = 'wasm_exec.js?v=53b74f8e27'; s.onload = res; s.onerror = () => rej(new Error('wasm_exec.js'));
+      s.src = 'wasm_exec.js?v=88c20e172e'; s.onload = res; s.onerror = () => rej(new Error('wasm_exec.js'));
       document.head.appendChild(s);
     });
     const go = new Go();
-    const inst = await WebAssembly.instantiate(await (await fetch('sdr.wasm?v=53b74f8e27')).arrayBuffer(), go.importObject);
+    const inst = await WebAssembly.instantiate(await (await fetch('sdr.wasm?v=88c20e172e')).arrayBuffer(), go.importObject);
     go.run(inst.instance);
     for (let i = 0; i < 200 && !window.sdrGo; i++) await new Promise((r) => setTimeout(r, 25));
     if (!window.sdrGo) throw new Error('engine did not start');
@@ -140,7 +144,7 @@
     }
   }
 
-  $('renew').onclick = () => { localStorage.setItem('sdr.share.code', newCode()); location.reload(); };
+  $('renew').onclick = () => { localStorage.setItem('sdr.share.code', newCode()); history.replaceState(null, '', location.pathname + location.search); location.reload(); };
 
   if (!navigator.usb && !testSignal) { $('go').textContent = 'Not available'; fail('This browser cannot use USB devices. Open this page in Chrome or Edge.'); return; }
   engine().then(() => { $('go').textContent = 'Connect the dongle and share'; $('go').disabled = false; $('go').onclick = start; })
