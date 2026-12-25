@@ -407,7 +407,7 @@ const Today = {
       this.geoBusy = false;
       this.data = null;
       await this.load(true);
-      if (typeof satPos === 'function' && typeof satLoadPasses === 'function' && satPos()) satLoadPasses(); // the Passes tab shows the same place
+      if (typeof satPos === 'function' && typeof satLoadPasses === 'function' && SAT.started && satPos()) satLoadPasses(); // the Passes tab shows the same place
     }, (e) => {
       this.geoBusy = false; this.geoErr = t('today.geo.err', (e && e.message) || ''); this.render(true);
     }, { enableHighAccuracy: false, timeout: 15000 });

@@ -31,11 +31,11 @@
   async function engine() {
     await new Promise((res, rej) => {
       const s = document.createElement('script');
-      s.src = 'wasm_exec.js?v=4a5b0383e8'; s.onload = res; s.onerror = () => rej(new Error('wasm_exec.js'));
+      s.src = 'wasm_exec.js?v=071e5f55e0'; s.onload = res; s.onerror = () => rej(new Error('wasm_exec.js'));
       document.head.appendChild(s);
     });
     const go = new Go();
-    const inst = await WebAssembly.instantiate(await (await fetch('sdr.wasm?v=4a5b0383e8')).arrayBuffer(), go.importObject);
+    const inst = await WebAssembly.instantiate(await (await fetch('sdr.wasm?v=071e5f55e0')).arrayBuffer(), go.importObject);
     go.run(inst.instance);
     for (let i = 0; i < 200 && !window.sdrGo; i++) await new Promise((r) => setTimeout(r, 25));
     if (!window.sdrGo) throw new Error('engine did not start');

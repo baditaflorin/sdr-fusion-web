@@ -60,9 +60,13 @@ function niceStep(range, target) {
   return (m < 1.5 ? 1 : m < 3.5 ? 2 : m < 7.5 ? 5 : 10) * p;
 }
 const fmtMHz = (hz) => (hz / MHZ).toFixed(3);
+// Browser edition before Connect: a missing dongle is the normal start, not a fault.
+const notConnected = () => typeof window.sdrHasDongle === 'function' && !window.sdrHasDongle();
 function showBanner(msg) {
   const b = $('#banner');
-  b.textContent = msg || '';
+  const first = !!msg && notConnected() && !!S.status && msg === S.status.dongle_error; // a tool was started without the dongle
+  b.textContent = first ? t('web.first') : msg || '';
+  b.classList.toggle('note', first);
   b.hidden = !msg;
 }
 
@@ -75,10 +79,11 @@ function applyStatus(st) {
   el.textContent = t('state.' + st.state) === 'state.' + st.state ? st.state : t('state.' + st.state);
   const d = $('#dongle');
   if (st.dongle_ok) { d.className = 'chip ok'; d.textContent = t('chip.dongle.ok', st.tuner); }
+  else if (notConnected()) { d.className = 'chip'; d.textContent = t('chip.dongle.none'); }
   else if (st.dongle_error) { d.className = 'chip bad'; d.textContent = t('chip.dongle.bad'); }
   else { d.className = 'chip'; d.textContent = t('chip.dongle.wait'); }
   // the walkie-talkie demo needs no dongle, and a real walkie job that cannot open it ends with an error
-  showBanner(st.error || (!st.dongle_ok && st.state !== 'walkie' && st.dongle_error) || '');
+  showBanner(st.error || (!notConnected() && !st.dongle_ok && st.state !== 'walkie' && st.dongle_error) || '');
 
   const busy = st.state !== 'idle';
   $('#btn-scan').disabled = st.state === 'scan';

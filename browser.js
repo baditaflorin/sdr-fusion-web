@@ -17,6 +17,7 @@
   const origFetch = window.fetch.bind(window);
   let usbDev = null;
   let bar, btn, msg;
+  window.sdrHasDongle = () => !!usbDev; // app.js: no red banner before the person has pressed Connect
   let lastState = 'idle';   // job state from the last status event
   let lastUsb = null;       // the last USB failure the engine described: { kind, at }
   let failShown = false;    // the bar shows "the job stopped" (cleared when the next job starts)
@@ -33,15 +34,15 @@
   const ready = (async () => {
     await new Promise((res, rej) => {
       const s = document.createElement('script');
-      s.src = 'wasm_exec.js?v=4a5b0383e8'; s.onload = res; s.onerror = () => rej(new Error('wasm_exec.js'));
+      s.src = 'wasm_exec.js?v=071e5f55e0'; s.onload = res; s.onerror = () => rej(new Error('wasm_exec.js'));
       document.head.appendChild(s);
     });
     const go = new Go();
     let inst;
     try {
-      inst = await WebAssembly.instantiateStreaming(origFetch('sdr.wasm?v=4a5b0383e8'), go.importObject);
+      inst = await WebAssembly.instantiateStreaming(origFetch('sdr.wasm?v=071e5f55e0'), go.importObject);
     } catch (e) { // servers that do not send application/wasm
-      const buf = await (await origFetch('sdr.wasm?v=4a5b0383e8')).arrayBuffer();
+      const buf = await (await origFetch('sdr.wasm?v=071e5f55e0')).arrayBuffer();
       inst = await WebAssembly.instantiate(buf, go.importObject);
     }
     go.run(inst.instance); // never returns: the Go side serves requests
@@ -197,14 +198,15 @@
     bar = document.createElement('div'); bar.id = 'webusb';
     btn = document.createElement('button'); btn.className = 'primary';
     msg = document.createElement('span'); msg.className = 'msg';
-    bar.append(btn, msg);
+    const outside = document.createElement('p'); outside.className = 'outside'; outside.textContent = t('web.outside');
+    bar.append(btn, msg, outside);
     document.querySelector('header').after(bar);
     const sp = document.getElementById('ls-speakers');
     if (sp) sp.closest('label').hidden = true; // system speakers do not exist here
     btn.textContent = t('web.connect');
 
     if (!window.isSecureContext) { btn.disabled = true; say(t('web.insecure'), 'bad'); return; }
-    if (!navigator.usb) { btn.disabled = true; say(t('web.nousb'), 'bad'); return; }
+    if (!navigator.usb) { btn.disabled = true; say(t('web.nousb')); return; }
     say(t('web.loading'));
     ready.then(() => { say(t('web.intro')); btn.onclick = connect; })
       .catch((e) => { btn.disabled = true; say(t('web.loadfail', e.message), 'bad'); });

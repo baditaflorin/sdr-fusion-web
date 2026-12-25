@@ -441,7 +441,15 @@ SDR.onInit.push(() => {
   const f = $('#sat-filter');
   [['all', 'sat.f.all']].concat(SAT_FILTER_GROUPS.map((g) => [g, 'sat.f.' + g])).forEach(([v, k]) => { const o = document.createElement('option'); o.value = v; o.textContent = t(k); f.appendChild(o); });
   Persist.restore();
-  api('home').then((h) => { if (h.set) { $('#sat-lat').value = h.lat.toFixed(3); $('#sat-lon').value = h.lon.toFixed(3); } }).catch(() => {}).then(() => { if (satPos()) satLoadPasses(); else satLoadCatalog(); });
+  const fillHome = () => api('home').then((h) => { if (h.set) { $('#sat-lat').value = h.lat.toFixed(3); $('#sat-lon').value = h.lon.toFixed(3); } }).catch(() => {});
+  // The orbit data comes from the internet: it is asked for when a satellite page is on screen, not at every start of the page.
+  const start = () => { SAT.started = true; fillHome().then(() => { if (satPos()) satLoadPasses(); else satLoadCatalog(); }); };
+  fillHome();
+  if (typeof IntersectionObserver === 'undefined') start();
+  else {
+    const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); start(); } });
+    document.querySelectorAll('.card[data-tab="sat"]').forEach((c) => io.observe(c));
+  }
 
   const sendHome = () => { const p = satPos(); if (p) api('home', 'POST', { lat: p.lat, lon: p.lon }).catch(() => {}); };
   ['#sat-lat', '#sat-lon', '#sat-alt', '#sat-minel', '#sat-hours', '#sat-filter', '#sat-inactive'].forEach((id) => $(id).addEventListener('change', () => {
@@ -477,4 +485,4 @@ SDR.onInit.push(() => {
   window.addEventListener('resize', () => { satDrawPolar(null); satDrawDoppler(Date.now()); });
   SAT.timer = setInterval(satTick, 1000);
 });
-SDR.onReconnect.push(() => { if (satPos()) satLoadPasses(); });
+SDR.onReconnect.push(() => { if (SAT.started && satPos()) satLoadPasses(); });

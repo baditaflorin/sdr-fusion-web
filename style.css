@@ -86,6 +86,7 @@ button.stopall { background: var(--bad); border-color: var(--bad); color: #fff; 
 button.stopall:hover:not(:disabled) { border-color: var(--text); }
 .banner { margin: 8px 0 0; padding: 10px 14px; border-radius: var(--radius);
   background: var(--banner-bg); border: 1px solid var(--banner-line); color: var(--banner-text); cursor: pointer; overflow-wrap: anywhere; }
+.banner.note { background: var(--panel-2); border-color: var(--line); color: var(--text); }
 .conn { margin: 8px 0 0; padding: 8px 14px; border-radius: var(--radius); font-weight: 600; background: var(--panel-2); border: 1px solid var(--warn-line); color: var(--accent-2); }
 .conn.bad { border-color: var(--bad-line); color: var(--bad); }
 .conn.ok { border-color: var(--ok-line); color: var(--ok); }
@@ -187,6 +188,7 @@ a.btnlink:hover { border-color: var(--accent); }
 #webusb { margin: 12px calc(20px + var(--sar)) 0 calc(20px + var(--sal)); padding: 10px 14px; border-radius: var(--radius); background: var(--panel);
   border: 1px solid var(--line); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 #webusb .msg { color: var(--dim); flex: 1 1 200px; }
+#webusb .outside { color: var(--dim); flex: 1 1 100%; margin: 0; font-size: 13px; }
 #webusb .msg.ok { color: var(--ok); }
 #webusb .msg.bad { color: var(--bad); }
 

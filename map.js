@@ -1356,6 +1356,7 @@ function mapCreate(container, opts) {
         }
       }
     }
+    if (!inst.isShown()) return; // the map card exists from the start of the page: ask for tiles only when it is on screen
     want.sort((a, b) => a.d - b.d).forEach((tl) => tiles.request(tl.z, tl.x, tl.y));
   }
 
